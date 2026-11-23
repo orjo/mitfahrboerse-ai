@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Lokale Konfiguration mit Zugangsdaten – nie committen
+backend/config.local.php
+.env
+.env.*
+
+.idea
+.vscode/*
+!.vscode/extensions.json

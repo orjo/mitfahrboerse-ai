@@ -1,0 +1,6 @@
+# Nur index.php ist von außen aufrufbar. Konfiguration und Bibliotheken bleiben gesperrt.
+Options -Indexes
+
+<FilesMatch "^(config\.local\.php|config\.local\.example\.php|config\.php|Controller\.php)$">
+    Require all denied
+</FilesMatch>
