@@ -22,4 +22,4 @@ Jede Änderung zweimal festhalten:
 
 | Migration | In Produktion ausgeführt? |
 |---|---|
-| `2026-11-30_updated_default_now.sql`: `offer_entries.updated` bekommt den Standardwert „jetzt“ | noch nicht |
+| `2026-11-30_updated_default_now.sql`: `offer_entries.updated` bekommt den Standardwert „jetzt“ | ja, 2026-11-30 |
