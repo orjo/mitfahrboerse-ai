@@ -21,15 +21,50 @@ class Mail
     }
 
     /** Text sicher fürs HTML der Mail */
-    private static function e($text)
+    public static function e($text)
     {
         return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
     }
 
-    private function footer()
+    private static function footer($baseUrl)
     {
         return '<hr><br><a href="https://whereswallowsflybackwards.wordpress.com/" target="_blank">https://whereswallowsflybackwards.wordpress.com/</a>'
-            . '<br><br><a href="' . self::e($this->baseUrl) . '" target="_blank">Swallows Mitfahrbörse</a>';
+            . '<br><br><a href="' . self::e($baseUrl) . '" target="_blank">Swallows Mitfahrbörse</a>';
+    }
+
+    /** Link zum direkten Einloggen (E-Mail und Code URL-kodiert) */
+    public static function loginLink($baseUrl, $email, $code)
+    {
+        return $baseUrl . '/?email=' . rawurlencode($email) . '&code=' . rawurlencode($code);
+    }
+
+    /** HTML der Mail mit dem Login-Code (ohne Versand, damit es testbar ist) */
+    public static function loginCodeHtml($baseUrl, $email, $code)
+    {
+        return 'Danke für deine Registrierung in der Swallows Mitfahrbörse! <br><br>'
+            . 'Hier der Code für deinen Login: <b>' . self::e($code) . '</b><br><br>'
+            . 'Entweder mit deiner E-Mail-Adresse und deinem Code auf <a href="' . self::e($baseUrl) . '" target="_blank">' . self::e($baseUrl) . '</a> manuell einloggen, <br>'
+            . 'oder direkt folgenden Link verwenden:<br> <a href="' . self::e(self::loginLink($baseUrl, $email, $code)) . '" target="_blank">Login Mitfahrbörse</a><br><br><br>'
+            . self::footer($baseUrl);
+    }
+
+    /** "deiner Suchanfrage" bzw. "deinem Mitfahrangebot" */
+    public static function aboutText($entryType)
+    {
+        return $entryType === 'search' ? 'deiner Suchanfrage' : 'deinem Mitfahrangebot';
+    }
+
+    /** HTML der Anfrage-Mail. Alle Eingaben der Nutzer*innen werden escaped. */
+    public static function requestHtml($baseUrl, $fromEmail, $entryType, $name, $subject, $text)
+    {
+        $replyInfo = 'Bitte mit der Antwortfunktion deines Mail-Programms direkt auf diese Mail antworten, oder diese E-Mail-Adresse verwenden: '
+            . self::e($fromEmail)
+            . '<br>So kannst du direkt mit der Person kommunizieren, die dir die Anfrage gestellt hat.';
+
+        return 'Anfrage zu ' . self::aboutText($entryType) . " von: <b>'" . self::e($name) . "'</b><br>"
+            . self::e($subject) . '<br>'
+            . nl2br(self::e($text))
+            . '<br><br><br><br><hr>' . $replyInfo . self::footer($baseUrl);
     }
 
     private function mailer()
@@ -76,16 +111,10 @@ class Mail
         $mail->addAddress($email);
         $mail->addReplyTo(isset($this->config['reply_to']) ? $this->config['reply_to'] : $this->config['from']);
 
-        $loginLink = $this->baseUrl . '/?email=' . rawurlencode($email) . '&code=' . rawurlencode($code);
-
         $mail->Subject = 'Swallows Mitfahrboerse: Registrierung';
-        $mail->Body = 'Danke für deine Registrierung in der Swallows Mitfahrbörse! <br><br>'
-            . 'Hier der Code für deinen Login: <b>' . self::e($code) . '</b><br><br>'
-            . 'Entweder mit deiner E-Mail-Adresse und deinem Code auf <a href="' . self::e($this->baseUrl) . '" target="_blank">' . self::e($this->baseUrl) . '</a> manuell einloggen, <br>'
-            . 'oder direkt folgenden Link verwenden:<br> <a href="' . self::e($loginLink) . '" target="_blank">Login Mitfahrbörse</a><br><br><br>'
-            . $this->footer();
+        $mail->Body = self::loginCodeHtml($this->baseUrl, $email, $code);
         $mail->AltBody = "Danke für deine Registrierung in der Swallows Mitfahrbörse!\r\n\r\n"
-            . "Dein Login-Code: {$code}\r\n\r\nDirekt einloggen: {$loginLink}";
+            . "Dein Login-Code: {$code}\r\n\r\nDirekt einloggen: " . self::loginLink($this->baseUrl, $email, $code);
 
         $mail->send();
     }
@@ -97,17 +126,10 @@ class Mail
         $mail->addAddress($toEmail);
         $mail->addReplyTo($fromEmail);
 
-        $about = $entryType === 'search' ? 'deiner Suchanfrage' : 'deinem Mitfahrangebot';
-
-        $replyInfo = 'Bitte mit der Antwortfunktion deines Mail-Programms direkt auf diese Mail antworten, oder diese E-Mail-Adresse verwenden: '
-            . self::e($fromEmail)
-            . '<br>So kannst du direkt mit der Person kommunizieren, die dir die Anfrage gestellt hat.';
+        $about = self::aboutText($entryType);
 
         $mail->Subject = 'Swallows Mitfahrboerse: Nachricht zu ' . $about;
-        $mail->Body = 'Anfrage zu ' . $about . " von: <b>'" . self::e($name) . "'</b><br>"
-            . self::e($subject) . '<br>'
-            . nl2br(self::e($text))
-            . '<br><br><br><br><hr>' . $replyInfo . $this->footer();
+        $mail->Body = self::requestHtml($this->baseUrl, $fromEmail, $entryType, $name, $subject, $text);
         $mail->AltBody = 'Anfrage zu ' . $about . " von: '" . $name . "'\r\n\r\n" . $subject . "\r\n\r\n" . $text
             . "\r\n\r\nAntworten an: " . $fromEmail;
 

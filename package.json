@@ -8,7 +8,10 @@
     "dev:api": "php -S localhost:8000 -t backend",
     "dev:web": "npm --prefix frontend run dev",
     "build": "node scripts/build.mjs",
-    "test:api": "php scripts/api-test.php",
+    "test": "npm run test:php && npm run test:web",
+    "test:php": "php tests/backend/run.php",
+    "test:web": "npm --prefix frontend test",
+    "test:api": "php tests/api/api-test.php",
     "db:admin": "php -S localhost:8080 -t \"$(brew --prefix)/share/phpmyadmin\""
   },
   "devDependencies": {

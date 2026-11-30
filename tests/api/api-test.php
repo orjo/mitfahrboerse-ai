@@ -1,12 +1,12 @@
 <?php
 // Lokaler Durchlauf aller API-Aktionen gegen http://localhost:8000 (php -S, siehe "npm run dev:api").
 // Legt Testuser *@api-test.example an, schickt Mails an Mailpit und räumt am Ende wieder auf.
-// Aufruf:  php scripts/api-test.php        (nur lokal verwenden, nie gegen Produktion!)
+// Aufruf:  php tests/api/api-test.php (oder: npm run test:api)        (nur lokal verwenden, nie gegen Produktion!)
 //
 // Ausgabe: pro Schritt HTTP-Status und JSON (IDs/Zeiten neutralisiert), damit sich zwei Läufe vergleichen lassen.
 
 $api = getenv('MFB_API') ?: 'http://localhost:8000/';
-$config = require __DIR__ . '/../backend/config.local.php';
+$config = require __DIR__ . '/../../backend/config.local.php';
 $db = $config['db'];
 $pdo = new PDO("mysql:host={$db['host']};dbname={$db['name']};charset=utf8mb4", $db['user'], $db['pass']);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

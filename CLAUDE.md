@@ -9,7 +9,13 @@ Kommunikation mit dem User auf Deutsch.
 - `npm run dev`: PHP-Server (:8000) und Vite (:5173), Vite-Proxy `/mitfahrboerse/api` → PHP
 - `npm run build`: erzeugt den Deploy-Ordner `dist/mitfahrboerse/` (Frontend + `api/`)
 - `npm run db:admin`: phpMyAdmin auf :8080 (Homebrew-Installation)
-- `npm run test:api`: spielt alle API-Aktionen gegen den lokalen PHP-Server durch (Testuser `*@api-test.example`, räumt selbst auf). Nach Backend-Änderungen laufen lassen.
+- `npm test`: alle Unit-Tests (`test:php` + `test:web`), ohne Datenbank und Mailserver. Nach jeder Änderung laufen lassen.
+  - `npm run test:php`: Backend-Unit-Tests in `tests/backend/*Test.php`, eigener kleiner Runner `tests/backend/run.php` (kein Composer/PHPUnit).
+    Getestet werden reine Funktionen (`Entries::validate`, `Mail::requestHtml`/`loginCodeHtml`, `Users::newCode`, `Http::input`).
+  - `npm run test:web`: Frontend-Unit-Tests mit Vitest in `frontend/tests/*.test.js` (lib/ und components/ui/).
+- `npm run test:api`: spielt alle API-Aktionen gegen den lokalen PHP-Server mit DB und Mailpit durch (`tests/api/api-test.php`,
+  Testuser `*@api-test.example`, räumt selbst auf). Nach Backend-Änderungen laufen lassen, nie gegen Produktion.
+- Tests liegen außerhalb von `backend/` bzw. werden nicht gebündelt, kommen also nie in den Deploy-Ordner.
 - Lokale DB: MariaDB über Homebrew (`brew services start mariadb`), DB `mitfahrboerse`, User `mfb_dev` (Passwort in `config.local.php`), Schema `db/schema.sql`
 - Lokale Mails: Mailpit (`brew services start mailpit`), SMTP :1025, Web-UI http://localhost:8025 (API: `/api/v1/messages`)
 

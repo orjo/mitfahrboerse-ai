@@ -47,6 +47,37 @@
   @apply border-redfont-50;
 }
 
+/* Schieberegler (RangeSlider.vue): Spur grau, gewählter Teil dunkeltürkis, Kreis hell-türkis */
+.mfb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right,
+    theme('colors.turq.600') var(--mfb-range-fill, 0%),
+    theme('colors.gray.300') var(--mfb-range-fill, 0%));
+}
+.mfb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background: theme('colors.turq.300');
+  border: 2px solid theme('colors.white');
+}
+.mfb-range::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background: theme('colors.turq.300');
+  border: 2px solid theme('colors.white');
+}
+.mfb-range:focus-visible {
+  outline: 2px solid theme('colors.white');
+  outline-offset: 4px;
+}
+
 /* Sperrseite: Text kommt als HTML aus der Datenbank (mfb_status) */
 .closed-page a {
   @apply text-redfont-50 underline;

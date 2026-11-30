@@ -93,6 +93,22 @@ Das steuert die Datenbank-Tabelle `mfb_status` mit genau einer Zeile (`id = 1`).
 Ist die Börse geschlossen, antwortet die API mit 503 und schickt Titel und Text mit (gefiltert durch HTMLPurifier). Vue zeigt damit die Sperrseite.
 Fehlt die Tabelle oder die Zeile, gilt die Börse als geschlossen.
 
+## Tests
+
+```bash
+npm test
+```
+
+führt alle Unit-Tests aus, ohne Datenbank oder Mailserver:
+
+| Befehl | Was | Wo |
+|---|---|---|
+| `npm run test:php` | Backend: Prüfung der Einträge, Mail-Inhalte (kein HTML aus Eingaben), Login-Codes | `tests/backend/` (eigener kleiner Runner, kein Composer) |
+| `npm run test:web` | Frontend: Prüfregeln, API-Aufrufe, Formular-Bausteine | `frontend/tests/` (Vitest) |
+| `npm run test:api` | Ganzer Ablauf über die echte lokale API mit Datenbank und Mailpit | `tests/api/api-test.php` (nur lokal!) |
+
+Die Tests kommen nicht in den Deploy-Ordner: `tests/` liegt außerhalb von `backend/`, und die Frontend-Tests werden nicht gebündelt.
+
 ## Deploy (Apache, XAMPP, einfacher Webspace)
 
 ```bash

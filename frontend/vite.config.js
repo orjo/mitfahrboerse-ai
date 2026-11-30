@@ -19,4 +19,10 @@ export default defineConfig({
       },
     },
   },
+
+  // Unit-Tests (npm test): liegen in frontend/tests/, werden nicht ins Bundle gebaut
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.js'],
+  },
 })

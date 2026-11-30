@@ -84,37 +84,57 @@ class Entries
         Http::success($entry);
     }
 
-    /** Pflichtfelder und Längen prüfen (das Frontend prüft auch, das hier schützt die Datenbank) */
-    private function validatedFields()
+    /**
+     * Pflichtfelder und Längen prüfen (das Frontend prüft auch, das hier schützt die Datenbank).
+     * Reine Funktion ohne Datenbank, damit sie testbar ist.
+     *
+     * @return array [bereinigte Felder, Fehlermeldung oder null]
+     */
+    public static function validate(array $input)
     {
+        $get = function ($key) use ($input) {
+            return isset($input[$key]) && is_string($input[$key]) ? trim($input[$key]) : '';
+        };
+
         $fields = [
-            'name' => Http::input('name'),
-            'location' => Http::input('location'),
-            'departure_time_towards' => Http::input('departure_time_towards'),
-            'departure_time_return' => Http::input('departure_time_return'),
-            'seats' => (int) Http::input('seats'),
-            'remarks' => Http::input('remarks'),
+            'name' => $get('name'),
+            'location' => $get('location'),
+            'departure_time_towards' => $get('departure_time_towards'),
+            'departure_time_return' => $get('departure_time_return'),
+            'seats' => (int) $get('seats'),
+            'remarks' => $get('remarks'),
         ];
 
         foreach (['name', 'location', 'remarks'] as $key) {
             if (mb_strlen($fields[$key]) > 255) {
-                Http::fail('Eingaben dürfen maximal 255 Zeichen haben.');
+                return [$fields, 'Eingaben dürfen maximal 255 Zeichen haben.'];
             }
         }
 
         if ($fields['location'] === '') {
-            Http::fail('Ort muss ausgefüllt werden.');
+            return [$fields, 'Ort muss ausgefüllt werden.'];
         }
 
         foreach (['departure_time_towards', 'departure_time_return'] as $key) {
             if (!preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $fields[$key])) {
-                Http::fail('Bitte Abfahrts- und Rückfahrzeit angeben.');
+                return [$fields, 'Bitte Abfahrts- und Rückfahrzeit angeben.'];
             }
             $fields[$key] = str_replace('T', ' ', $fields[$key]);
         }
 
         if ($fields['seats'] < 1 || $fields['seats'] > 10) {
-            Http::fail('Die Zahl der Plätze muss zwischen 1 und 10 liegen.');
+            return [$fields, 'Die Zahl der Plätze muss zwischen 1 und 10 liegen.'];
+        }
+
+        return [$fields, null];
+    }
+
+    private function validatedFields()
+    {
+        list($fields, $error) = self::validate($_POST);
+
+        if ($error !== null) {
+            Http::fail($error);
         }
 
         return $fields;
