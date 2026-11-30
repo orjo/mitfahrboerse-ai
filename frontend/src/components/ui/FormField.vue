@@ -41,8 +41,6 @@ defineEmits(['update:modelValue']);
 // eindeutige id pro Feld, damit das Label zum Feld gehört
 const id = `mfb-${props.name}-${Math.random().toString(36).slice(2, 8)}`;
 
-// Reiter zeigen, sobald etwas eingetragen ist. Datumsfelder zeigen keinen Platzhalter (der Browser
-// schreibt "tt.mm.jjjj, --:--" hinein), deshalb dort den Reiter immer anzeigen.
-const hasValue = computed(() => props.type === 'datetime-local'
-  || (props.modelValue !== null && props.modelValue !== undefined && String(props.modelValue) !== ''));
+// Reiter zeigen, sobald etwas eingetragen ist (Datum/Uhrzeit: eigene Komponente DateTimeField)
+const hasValue = computed(() => props.modelValue !== null && props.modelValue !== undefined && String(props.modelValue) !== '');
 </script>

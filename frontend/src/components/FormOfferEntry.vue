@@ -7,10 +7,10 @@
     <FormField v-model="form.name" name="name" label="Name" :error="errors.name" />
     <FormField v-model="form.location" name="location" label="Ort" :error="errors.location" />
 
-    <FormField v-model="form.departure_time_towards" name="departure_time_towards" label="Abfahrtszeit (ca.)"
-      type="datetime-local" :min="towardsMin" :max="towardsMax" :error="errors.departure_time_towards" />
-    <FormField v-model="form.departure_time_return" name="departure_time_return" label="Rückfahrzeit (ca.)"
-      type="datetime-local" :min="returnMin" :max="returnMax" :error="errors.departure_time_return" />
+    <DateTimeField v-model="form.departure_time_towards" name="departure_time_towards" label="Abfahrtszeit (ca.)"
+      :min="towardsMin" :max="towardsMax" :error="errors.departure_time_towards" />
+    <DateTimeField v-model="form.departure_time_return" name="departure_time_return" label="Rückfahrzeit (ca.)"
+      :min="returnMin" :max="returnMax" :error="errors.departure_time_return" />
 
     <div class="pt-4">
       <RangeSlider v-model="form.seats" name="seats" label="Plätze" :min="1" :max="10" />
@@ -48,6 +48,7 @@ import { postForm, toDbDateTime, toInputDateTime } from '../lib/api.js';
 import { validate, hasErrors } from '../lib/validate.js';
 import { TOWARDS_MIN, TOWARDS_MAX, RETURN_MIN, RETURN_MAX } from '../config.js';
 import FormField from './ui/FormField.vue';
+import DateTimeField from './ui/DateTimeField.vue';
 import BaseButton from './ui/BaseButton.vue';
 import FormMessages from './ui/FormMessages.vue';
 import RangeSlider from './ui/RangeSlider.vue';

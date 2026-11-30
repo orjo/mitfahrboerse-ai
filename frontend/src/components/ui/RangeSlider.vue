@@ -5,7 +5,7 @@
     <input type="range" :name="name" :min="min" :max="max" step="1" :value="modelValue"
       class="w-full accent-turq-600 cursor-pointer"
       @input="$emit('update:modelValue', Number($event.target.value))" />
-    <span class="shrink-0 min-w-[2rem] text-center px-2 py-0.5 rounded bg-turq-600 text-white text-sm">{{ modelValue }}</span>
+    <span class="shrink-0 min-w-[2rem] text-center px-2 py-0.5 rounded bg-turq-300 text-white text-sm">{{ modelValue }}</span>
   </label>
 </template>
 

@@ -48,10 +48,12 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 ## Formulare (ohne Formular-Bibliothek)
 
 - Kein Vueform mehr: reines Vue 3 + Tailwind. Bausteine in `frontend/src/components/ui/`:
-  `FormField` (Text, E-Mail, Passwort, `datetime-local`, mehrzeilig), `BaseButton` (`primary`/`secondary`), `FormMessages`, `RangeSlider`, `SwitchToggle`.
+  `FormField` (Text, E-Mail, Passwort, mehrzeilig), `DateTimeField`, `BaseButton` (`primary`/`secondary`), `FormMessages`, `RangeSlider`, `SwitchToggle`.
 - Prüfung: `frontend/src/lib/validate.js` (`required`, `email`, `maxLength`, `min`/`max` für Datum). Geprüft wird beim Absenden.
 - API-Aufrufe: `postForm(formKey, fields)` in `frontend/src/lib/api.js` (POST mit FormData, setzt bei 503 die Sperrseite).
   Datumsfelder liefern `JJJJ-MM-TTTHH:MM`; `toDbDateTime`/`toInputDateTime` wandeln für die Datenbank um.
+- `DateTimeField`: sichtbares Feld ist nur Anzeige ("14.08.2026, 15:30 Uhr"), gewählt wird nur über den nativen Picker
+  (unsichtbares `datetime-local` darüber, `showPicker()`, Eintippen gesperrt). Nie "tt.mm.jjjj" anzeigen.
 - Neue Abhängigkeiten nur nach Rücksprache: das Bundle soll klein bleiben (aktuell ~83 kB JS, ~17 kB CSS).
 
 ## Regeln
