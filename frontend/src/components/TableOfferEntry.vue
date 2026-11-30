@@ -29,7 +29,7 @@
 
   <tr class="bg-turq-300 border-turq-600" :class="[props.row.completed === 1 ? 'opacity-50' : 'opacity-75']">
     <td colspan="4" class="font-medium text-gray-300 text-white px-2 py-2 sm:px-6 sm:py-2">
-      <span class="font-extrabold text-black">Anmerkungen:</span>
+      <span class="font-extrabold text-black">Anmerkungen: </span>
       <span v-html="props.row.remarks"></span>
     </td>
   </tr>

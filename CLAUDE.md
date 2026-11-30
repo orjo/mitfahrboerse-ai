@@ -12,6 +12,18 @@ Kommunikation mit dem User auf Deutsch.
 - Lokale DB: MariaDB über Homebrew (`brew services start mariadb`), DB `mitfahrboerse`, User `mfb_dev` (Passwort in `config.local.php`), Schema `db/schema.sql`
 - Lokale Mails: Mailpit (`brew services start mailpit`), SMTP :1025, Web-UI http://localhost:8025 (API: `/api/v1/messages`)
 
+## Lokale Adressen
+
+| Was | URL | läuft |
+|---|---|---|
+| App | http://localhost:5173/mitfahrboerse/ | mit `npm run dev` |
+| API (PHP) | http://localhost:8000 (über Vite-Proxy `/mitfahrboerse/api/`) | mit `npm run dev` |
+| phpMyAdmin | http://localhost:8080 (Login `mfb_dev`) | mit `npm run db:admin` |
+| Mailpit | http://localhost:8025 | immer (Homebrew-Dienst) |
+| MariaDB | `localhost:3306`, DB `mitfahrboerse` | immer (Homebrew-Dienst) |
+
+Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboerse/?email=…&code=…` einloggen, danach wieder löschen.
+
 ## Architektur
 
 - Das Frontend läuft unter der Basis `/mitfahrboerse` und ruft die API immer unter `/mitfahrboerse/api/` auf (`frontend/src/store.js`).
@@ -23,6 +35,12 @@ Kommunikation mit dem User auf Deutsch.
   - Produktion: `backend/config.production.php`. `npm run build` kopiert sie nach `dist/mitfahrboerse/api/config.local.php`.
   - Beide Dateien sind gitignored. Inhalte nie ausgeben, committen oder in den Chat schreiben.
 - Die jährlichen Zeitfenster stehen in `frontend/src/config.js`.
+
+## Design
+
+- Nur Farben aus der Palette in `frontend/tailwind.config.js` verwenden (`turq`, `beige`, `redfont`). Dunkeltürkis `turq-600` mit weißer Schrift wie bei den Buttons.
+- Schwebende Feld-Labels (Vueform-Placeholder) sind global in `frontend/src/index.css` gestylt: kleiner Reiter links oben am Feld
+  (`turq-600`, weiße Schrift, 4px Radius nur oben). `.form-input-group` bekommt oben genau die Reiterhöhe (`--mfb-label-tab-height`) als Abstand.
 
 ## Regeln
 

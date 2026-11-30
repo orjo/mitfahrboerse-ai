@@ -12,3 +12,36 @@
       src: url('assets/fonts/Overpass-VariableFont_wght.ttf');
     };
   }
+
+/*
+  Schwebende Feld-Labels (Vueform "floating" Labels, z.B. "Name", "Ort")
+  Vueform setzt das Label halb auf die obere Feldkante, mit nur 1px hohem Hintergrund.
+  Auf dem dunkelroten Kasten war die obere Hälfte der Schrift kaum lesbar.
+  Hier: kleiner Reiter links oben auf dem Feld, in den Farben der Buttons (Dunkeltürkis, weiße Schrift).
+*/
+:root {
+  /* Höhe des Label-Reiters: Schrift 0.75rem × Zeilenhöhe 1.2 + Padding oben/unten 2 × 0.125rem */
+  --mfb-label-tab-height: calc(0.75rem * 1.2 + 0.25rem);
+}
+
+/* Platz über den Feldern für den Reiter, immer reserviert,
+   damit das Layout nicht springt, wenn das Label beim Tippen erscheint */
+.form-input-group {
+  margin-top: var(--mfb-label-tab-height);
+}
+
+.label-floating > span {
+  @apply bg-turq-600 text-white font-semibold;
+  left: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  /* Unterkante des Reiters auf die obere Feldkante setzen (Vueform positioniert nur die 1px-Linie) */
+  transform: translateY(-100%);
+}
+
+/* Fehlerzustand: bisherige Fehlerfarbe der Formulare (hellrosa) auf dem dunklen Reiter */
+.label-floating > span.form-color-floating-danger {
+  @apply text-redfont-50;
+}

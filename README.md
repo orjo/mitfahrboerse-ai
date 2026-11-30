@@ -76,7 +76,7 @@ Felder: `closed` (Börse gesperrt/offen), `db`, `base_url` (Links in E-Mails), `
 
 Die API liest immer `config.local.php` im eigenen Ordner. Lokal ist das deine Dev-Config, auf dem Server die Produktions-Config (siehe Deploy).
 
-**Mails lokal ansehen:** `brew install mailpit`, dann `mailpit` starten und <http://localhost:8025> öffnen. Alle Mails der lokalen API landen dort.
+**Mails lokal ansehen:** <http://localhost:8025> (Mailpit läuft als Homebrew-Dienst). Alle Mails der lokalen API landen dort.
 
 Die Zeitfenster für Hin- und Rückfahrt stehen in `frontend/src/config.js`. Sie werden einmal pro Jahr angepasst.
 
