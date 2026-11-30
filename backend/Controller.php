@@ -74,8 +74,8 @@ class Controller
             die("DB connection error: " . $e->getMessage());
         }
 
-        $config = HTMLPurifier_Config::createDefault();
-        $this->purifier = new HTMLPurifier($config);
+        $purifierConfig = HTMLPurifier_Config::createDefault();
+        $this->purifier = new HTMLPurifier($purifierConfig);
         // $clean_html = $purifier->purify($dirty_html);
 
         $this->setEmailFooter();
@@ -518,11 +518,25 @@ class Controller
 
         $mail->isSMTP();
         $mail->Host       = $m['host'];
-        $mail->SMTPAuth   = true;
-        $mail->Username   = $m['user'];
-        $mail->Password   = $m['pass'];
-        $mail->SMTPSecure = ($m['secure'] ?? 'tls') === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = (int) $m['port'];
+
+        // Ohne User keine Anmeldung (z.B. lokaler Mail-Catcher wie Mailpit)
+        if (!empty($m['user'])) {
+            $mail->SMTPAuth = true;
+            $mail->Username = $m['user'];
+            $mail->Password = $m['pass'];
+        }
+
+        $secure = $m['secure'] ?? 'tls';
+        if ($secure === 'ssl') {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+        } elseif ($secure === 'tls') {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        } else {
+            // 'none': unverschlüsselt, nur für lokale Tests
+            $mail->SMTPSecure = '';
+            $mail->SMTPAutoTLS = false;
+        }
 
         if (!empty($m['debug'])) {
             $mail->SMTPDebug = SMTP::DEBUG_SERVER;

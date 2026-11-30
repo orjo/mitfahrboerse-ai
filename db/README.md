@@ -1,11 +1,25 @@
 # Datenbank
 
-Hier kommt `schema.sql` hin: die Struktur der Datenbank `mitfahrboerse`, **ohne Daten**.
+`schema.sql` enthält die Struktur der Datenbank, **ohne Daten**. Sie wurde am 2026-11-30 aus Produktion exportiert (MySQL 5.7).
+`CREATE DATABASE`/`USE` sind entfernt, damit sich die Datei in jede leere Datenbank importieren lässt:
 
-Export z.B. über phpMyAdmin → Datenbank `mitfahrboerse` → Exportieren → Benutzerdefiniert → nur „Struktur“.
+```bash
+mariadb mitfahrboerse < db/schema.sql
+```
 
-Verwendete Tabellen (laut `backend/Controller.php`):
+Tabellen:
 
-- `login`: email, code, blocked, last_action
-- `offer_entries`: id, type, email, name, location, departure_time_towards, departure_time_return, seats, completed, remarks, deleted, created, updated
-- `email_log`: offer_id, type, email_to, email_from, name_field, subject_field, text_field
+- `login`: registrierte E-Mail-Adressen mit Login-Code (`blocked` sperrt einen User)
+- `offer_entries`: Angebote und Suchen (`type` = `offer`/`search`, `deleted` als Soft-Delete)
+- `email_log`: Protokoll der über die Börse verschickten Anfragen
+
+## Änderungen an der Struktur
+
+Jede Änderung zweimal festhalten:
+
+1. In `schema.sql`, damit neue Installationen gleich den aktuellen Stand haben.
+2. Als eigene Datei in `migrations/` (`JJJJ-MM-TT_beschreibung.sql`), für bestehende Datenbanken. In Produktion einmalig über phpMyAdmin → SQL ausführen.
+
+| Migration | In Produktion ausgeführt? |
+|---|---|
+| `2026-11-30_updated_default_now.sql`: `offer_entries.updated` bekommt den Standardwert „jetzt“ | noch nicht |

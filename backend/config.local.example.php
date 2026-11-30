@@ -1,16 +1,19 @@
 <?php
-// Vorlage für die Konfiguration. Kopieren nach config.local.php und anpassen.
-// config.local.php ist in .gitignore und wird beim Deploy NICHT mitkopiert:
-// auf dem Server einmal von Hand anlegen.
+// Vorlage für die Konfiguration.
+//
+// Lokal:      kopieren nach backend/config.local.php       (Entwicklung auf deinem Rechner)
+// Produktion: kopieren nach backend/config.production.php  (`npm run build` legt sie als api/config.local.php in den Deploy-Ordner)
+//
+// Beide Dateien sind in .gitignore und kommen nie ins Repo.
 
 return [
     // true = Börse gesperrt (API antwortet mit 503), false = offen
-    'closed' => true,
+    'closed' => false,
 
     'db' => [
         'host' => 'localhost',
         'name' => 'mitfahrboerse',
-        'user' => 'root',
+        'user' => 'mfb_dev',
         'pass' => '',
     ],
 
@@ -18,16 +21,19 @@ return [
     // lokal: http://localhost:5173/mitfahrboerse
     'base_url' => 'http://localhost:5173/mitfahrboerse',
 
-    // Sekunden zwischen zwei E-Mail-Aktionen desselben Users (live: 120)
+    // Sekunden zwischen zwei E-Mail-Aktionen desselben Users (Produktion: 120)
     'timeout_user_actions' => 5,
 
+    // Lokal: Mailpit fängt alle Mails ab (http://localhost:8025), nichts geht wirklich raus.
+    // Produktion: echter SMTP-Server mit user/pass und 'tls' oder 'ssl'.
     'mail' => [
-        'from' => 'mail@example.org',
-        'reply_to' => 'mail@example.org',
-        'host' => 'smtp.example.org',
-        'port' => 587,
-        // 'tls' (STARTTLS, meist Port 587) oder 'ssl' (SMTPS, meist Port 465)
-        'secure' => 'tls',
+        'from' => 'mail@fragmentsofanempire.at',
+        'reply_to' => 'offbeat_ranch@gmx.at',
+        'host' => 'localhost',
+        'port' => 1025,
+        // 'tls' (STARTTLS, meist Port 587), 'ssl' (SMTPS, meist Port 465) oder 'none' (nur lokal)
+        'secure' => 'none',
+        // leer = ohne Anmeldung
         'user' => '',
         'pass' => '',
         'debug' => false,

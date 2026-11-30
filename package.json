@@ -7,7 +7,8 @@
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "php -S localhost:8000 -t backend",
     "dev:web": "npm --prefix frontend run dev",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "db:admin": "php -S localhost:8080 -t \"$(brew --prefix)/share/phpmyadmin\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

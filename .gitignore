@@ -5,6 +5,7 @@ dist
 
 # Lokale Konfiguration mit Zugangsdaten – nie committen
 backend/config.local.php
+backend/config.production.php
 .env
 .env.*
 

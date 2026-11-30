@@ -13,14 +13,46 @@ scripts/    Build-Skript für den Deploy-Ordner
 ## Voraussetzungen
 
 - Node.js (für Frontend und Build)
-- PHP 8 mit `pdo_mysql` (lokal: `brew install php`, oder XAMPP)
+- PHP 8 mit `pdo_mysql`
 - MySQL/MariaDB mit Datenbank `mitfahrboerse` (Schema: siehe `db/`)
+
+Auf dem Mac am einfachsten mit Homebrew:
+
+```bash
+brew install php mariadb phpmyadmin mailpit
+brew services start mariadb
+brew services start mailpit
+```
+
+Dann die Datenbank und einen Dev-User anlegen (Passwort selbst wählen und in `backend/config.local.php` eintragen) und das Schema importieren:
+
+```bash
+mariadb -e "CREATE DATABASE mitfahrboerse CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'mfb_dev'@'localhost' IDENTIFIED BY 'PASSWORT';
+GRANT ALL PRIVILEGES ON mitfahrboerse.* TO 'mfb_dev'@'localhost';"
+mariadb mitfahrboerse < db/schema.sql
+```
+
+### Mailpit
+
+Lokal gehen alle Mails an Mailpit (SMTP `localhost:1025`) statt an echte Empfänger.
+Ansehen unter <http://localhost:8025>. Nur für die Entwicklung, auf dem Server nicht nötig.
+
+### phpMyAdmin
+
+```bash
+npm run db:admin
+```
+
+Öffnet phpMyAdmin auf <http://localhost:8080>. Login mit `mfb_dev` und dem Passwort aus `config.local.php`.
+In `/opt/homebrew/etc/phpmyadmin.config.inc.php` muss `blowfish_secret` gesetzt sein (32 zufällige Zeichen).
 
 ## Lokal starten
 
 ```bash
 npm install
-cp backend/config.local.example.php backend/config.local.php   # einmalig, dann anpassen
+cp backend/config.local.example.php backend/config.local.php        # einmalig, dann anpassen
+cp backend/config.local.example.php backend/config.production.php   # einmalig, Produktionswerte eintragen
 npm run dev
 ```
 
@@ -32,8 +64,19 @@ Dann in `frontend/vite.config.js` das Proxy-Ziel auf `http://localhost` setzen u
 
 ## Konfiguration
 
-Alles, was sich zwischen lokal und live unterscheidet, steht in `backend/config.local.php` (nicht im Repo):
-Datenbank, SMTP, Basis-URL für E-Mail-Links, Timeout und der Schalter `closed` (Börse gesperrt/offen).
+Alles, was sich zwischen lokal und Produktion unterscheidet, steht in zwei PHP-Dateien in `backend/`.
+Beide sind in `.gitignore` und kommen nie ins Repo. Die Vorlage für beide ist `config.local.example.php`.
+
+| Datei | Wofür | DB | Mail | `base_url` |
+|---|---|---|---|---|
+| `config.local.php` | lokale Entwicklung (`npm run dev`) | lokale MariaDB, User `mfb_dev` | Mailpit auf `localhost:1025`, nichts geht raus | `http://localhost:5173/mitfahrboerse` |
+| `config.production.php` | Server (fragmentsofanempire.at) | Produktions-DB | echter SMTP-Server | `https://fragmentsofanempire.at/mitfahrboerse` |
+
+Felder: `closed` (Börse gesperrt/offen), `db`, `base_url` (Links in E-Mails), `timeout_user_actions`, `mail` (SMTP; `secure` = `tls`, `ssl` oder `none`; ohne `user` keine Anmeldung).
+
+Die API liest immer `config.local.php` im eigenen Ordner. Lokal ist das deine Dev-Config, auf dem Server die Produktions-Config (siehe Deploy).
+
+**Mails lokal ansehen:** `brew install mailpit`, dann `mailpit` starten und <http://localhost:8025> öffnen. Alle Mails der lokalen API landen dort.
 
 Die Zeitfenster für Hin- und Rückfahrt stehen in `frontend/src/config.js`. Sie werden einmal pro Jahr angepasst.
 
@@ -47,12 +90,17 @@ Das erzeugt `dist/mitfahrboerse/`:
 
 ```
 dist/mitfahrboerse/
-├── index.html, assets/   ← Frontend
-└── api/                  ← Backend, ohne config.local.php
+├── index.html, assets/        ← Frontend
+└── api/                       ← Backend
+    └── config.local.php       ← Kopie von backend/config.production.php
 ```
 
-1. Den Ordner `mitfahrboerse/` per FTP in den Webroot laden (z.B. `htdocs/mitfahrboerse/`).
-2. **Nur beim ersten Mal:** Auf dem Server `api/config.local.php` aus `api/config.local.example.php` anlegen und die Live-Zugangsdaten eintragen.
-   Beim späteren Hochladen diese Datei nicht überschreiben oder löschen.
+Den Ordner `mitfahrboerse/` per FTP in den Webroot laden (z.B. `htdocs/mitfahrboerse/`). Fertig: Die Produktions-Config ist schon drin.
 
-`backend/.htaccess` sperrt den direkten Zugriff auf Konfiguration und Controller.
+- Die lokale `config.local.php` landet nie im Deploy-Ordner. Das Build-Skript bricht ab, falls beide Dateien identisch sind.
+- Fehlt `config.production.php`, baut das Skript ohne Config und warnt. Dann bleibt die vorhandene `api/config.local.php` auf dem Server maßgeblich. Beim Hochladen nicht löschen.
+- **Börse öffnen/schließen:** `closed` in `config.production.php` ändern, `npm run build`, nur `api/config.local.php` hochladen.
+- **Passwort geändert?** In `config.production.php` eintragen, neu bauen und hochladen.
+- `dist/` ist in `.gitignore`, enthält aber nach dem Build Zugangsdaten. Den Ordner nicht weitergeben.
+
+`backend/.htaccess` sperrt auf Apache den direkten Aufruf von Konfiguration und Controller.
