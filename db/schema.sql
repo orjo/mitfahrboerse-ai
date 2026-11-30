@@ -78,6 +78,25 @@ CREATE TABLE `offer_entries` (
   `deleted` tinyint(1) NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `mfb_status`
+-- Genau eine Zeile (id = 1): offen/geschlossen und Text der Sperrseite
+--
+
+CREATE TABLE `mfb_status` (
+  `id` tinyint(1) NOT NULL DEFAULT '1',
+  `closed` tinyint(1) NOT NULL DEFAULT '1',
+  `closed_title` varchar(255) NOT NULL DEFAULT '',
+  `closed_message` text NOT NULL,
+  `updated` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `mfb_status` (`id`, `closed`, `closed_title`, `closed_message`) VALUES
+(1, 1, '', 'Die Mitfahrbörse hat geschlossen.');
+
 --
 -- Indexes for dumped tables
 --

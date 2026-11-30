@@ -30,11 +30,14 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 - Die API ist eine einzige Datei als Einstieg (`backend/index.php`). `Controller.php` verteilt über `$_POST['formKey']`. Alle Anfragen sind POST.
 - Die Authentifizierung läuft über E-Mail und Code: Jeder autorisierte Request schickt `email` und `code` mit.
 - Konfiguration: `backend/config.php` lädt immer `config.local.php` im eigenen Ordner (Vorlage `config.local.example.php`).
-  Dort stehen DB, SMTP, `base_url`, `timeout_user_actions` und `closed`.
+  Dort stehen DB, SMTP, `base_url` und `timeout_user_actions`.
   - Lokal: `backend/config.local.php` (MariaDB `mfb_dev`, Mails an Mailpit `localhost:1025`, `secure => 'none'`).
   - Produktion: `backend/config.production.php`. `npm run build` kopiert sie nach `dist/mitfahrboerse/api/config.local.php`.
   - Beide Dateien sind gitignored. Inhalte nie ausgeben, committen oder in den Chat schreiben.
 - Die jährlichen Zeitfenster stehen in `frontend/src/config.js`.
+- Offen/geschlossen und der Sperrtext stehen in der DB-Tabelle `mfb_status` (eine Zeile, `id = 1`: `closed`, `closed_title`, `closed_message`).
+  `Controller::respondIfClosed()` antwortet bei geschlossen mit 503 `{closed, title, message}` (HTMLPurifier). Fehlt Tabelle/Zeile, gilt geschlossen.
+  Das Frontend (`TableOffer.vue` → `store.setClosed()` → `App.vue`) rendert die Sperrseite in Vue.
 
 ## Design
 

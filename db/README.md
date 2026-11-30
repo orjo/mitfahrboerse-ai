@@ -12,6 +12,7 @@ Tabellen:
 - `login`: registrierte E-Mail-Adressen mit Login-Code (`blocked` sperrt einen User)
 - `offer_entries`: Angebote und Suchen (`type` = `offer`/`search`, `deleted` als Soft-Delete)
 - `email_log`: Protokoll der über die Börse verschickten Anfragen
+- `mfb_status`: eine Zeile (`id = 1`), steuert offen/geschlossen und den Text der Sperrseite
 
 ## Änderungen an der Struktur
 
@@ -23,3 +24,4 @@ Jede Änderung zweimal festhalten:
 | Migration | In Produktion ausgeführt? |
 |---|---|
 | `2026-11-30_updated_default_now.sql`: `offer_entries.updated` bekommt den Standardwert „jetzt“ | ja, 2026-11-30 |
+| `2026-11-30_mfb_status.sql`: neue Tabelle `mfb_status` für offen/geschlossen und Sperrtext (vor dem Deploy ausführen) | noch nicht |

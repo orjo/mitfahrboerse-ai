@@ -12,6 +12,9 @@ export const store = reactive({
     scrollToTopTrigger: null,
     API_URL: null,
     closed: false,
+    // Text der Sperrseite aus der Tabelle mfb_status (von der API, mit HTMLPurifier gefiltert)
+    closedTitle: '',
+    closedMessage: '',
 
     clearAll() {
         this.ownSearchEntryId = null;
@@ -76,8 +79,10 @@ export const store = reactive({
         this.updateTime = Date.now();
     },
 
-    setClosed(closed) {
+    setClosed(closed, title = '', message = '') {
         this.closed = closed;
+        this.closedTitle = title;
+        this.closedMessage = message;
     },
 
     setFormMode(mode) {

@@ -72,13 +72,26 @@ Beide sind in `.gitignore` und kommen nie ins Repo. Die Vorlage für beide ist `
 | `config.local.php` | lokale Entwicklung (`npm run dev`) | lokale MariaDB, User `mfb_dev` | Mailpit auf `localhost:1025`, nichts geht raus | `http://localhost:5173/mitfahrboerse` |
 | `config.production.php` | Server (fragmentsofanempire.at) | Produktions-DB | echter SMTP-Server | `https://fragmentsofanempire.at/mitfahrboerse` |
 
-Felder: `closed` (Börse gesperrt/offen), `db`, `base_url` (Links in E-Mails), `timeout_user_actions`, `mail` (SMTP; `secure` = `tls`, `ssl` oder `none`; ohne `user` keine Anmeldung).
+Felder: `db`, `base_url` (Links in E-Mails), `timeout_user_actions`, `mail` (SMTP; `secure` = `tls`, `ssl` oder `none`; ohne `user` keine Anmeldung).
 
 Die API liest immer `config.local.php` im eigenen Ordner. Lokal ist das deine Dev-Config, auf dem Server die Produktions-Config (siehe Deploy).
 
 **Mails lokal ansehen:** <http://localhost:8025> (Mailpit läuft als Homebrew-Dienst). Alle Mails der lokalen API landen dort.
 
 Die Zeitfenster für Hin- und Rückfahrt stehen in `frontend/src/config.js`. Sie werden einmal pro Jahr angepasst.
+
+## Börse öffnen oder schließen
+
+Das steuert die Datenbank-Tabelle `mfb_status` mit genau einer Zeile (`id = 1`). In phpMyAdmin die Zeile bearbeiten, kein Deploy nötig:
+
+| Spalte | Bedeutung |
+|---|---|
+| `closed` | `1` = geschlossen, `0` = offen |
+| `closed_title` | Überschrift der Sperrseite (optional) |
+| `closed_message` | Text der Sperrseite, einfaches HTML erlaubt: `<br>`, `<b>`, `<i>`, `<a href="…">` |
+
+Ist die Börse geschlossen, antwortet die API mit 503 und schickt Titel und Text mit (gefiltert durch HTMLPurifier). Vue zeigt damit die Sperrseite.
+Fehlt die Tabelle oder die Zeile, gilt die Börse als geschlossen.
 
 ## Deploy (Apache, XAMPP, einfacher Webspace)
 
@@ -99,7 +112,7 @@ Den Ordner `mitfahrboerse/` per FTP in den Webroot laden (z.B. `htdocs/mitfahrbo
 
 - Die lokale `config.local.php` landet nie im Deploy-Ordner. Das Build-Skript bricht ab, falls beide Dateien identisch sind.
 - Fehlt `config.production.php`, baut das Skript ohne Config und warnt. Dann bleibt die vorhandene `api/config.local.php` auf dem Server maßgeblich. Beim Hochladen nicht löschen.
-- **Börse öffnen/schließen:** `closed` in `config.production.php` ändern, `npm run build`, nur `api/config.local.php` hochladen.
+- **Börse öffnen/schließen:** in phpMyAdmin über die Tabelle `mfb_status`, ohne Deploy (siehe oben).
 - **Passwort geändert?** In `config.production.php` eintragen, neu bauen und hochladen.
 - `dist/` ist in `.gitignore`, enthält aber nach dem Build Zugangsdaten. Den Ordner nicht weitergeben.
 

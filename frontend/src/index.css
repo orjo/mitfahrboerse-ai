@@ -45,3 +45,11 @@
 .label-floating > span.form-color-floating-danger {
   @apply text-redfont-50;
 }
+
+/* Sperrseite: Text kommt als HTML aus der Datenbank (mfb_status) */
+.closed-page a {
+  @apply text-redfont-50 underline;
+}
+.closed-page a:hover {
+  @apply text-white;
+}

@@ -4,18 +4,6 @@ namespace Api;
 
 $MFB_CONFIG = require __DIR__ . '/config.php';
 
-// -- mfb closed -- (Schalter: 'closed' in config.local.php)
-if (!empty($MFB_CONFIG['closed'])) {
-    http_response_code(503);
-    echo json_encode([
-        'success' => false,
-        'closed' => true,
-        'message' => 'Die Mitfahrbörse ist derzeit geschlossen.',
-    ]);
-    exit;
-}
-// -- mfb closed --
-
 use \PDO;
 use \PDOException;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -78,6 +66,9 @@ class Controller
         $this->purifier = new HTMLPurifier($purifierConfig);
         // $clean_html = $purifier->purify($dirty_html);
 
+        // Börse geschlossen? Dann beendet respondIfClosed() die Anfrage mit 503.
+        $this->respondIfClosed();
+
         $this->setEmailFooter();
 
         // UNAUTHORIZED REQUESTS
@@ -131,6 +122,33 @@ class Controller
         } else {
             $this->respond('LOGIN_FAILED');
         }
+    }
+
+    /**
+     * Offen/geschlossen wird in der Tabelle mfb_status gesteuert (eine Zeile, id = 1).
+     * Geschlossen: 503 mit Titel und Text für die Sperrseite im Frontend.
+     * Fehlt die Tabelle oder die Zeile, gilt die Börse als geschlossen (sicherer Standard).
+     */
+    private function respondIfClosed()
+    {
+        try {
+            $status = $this->pdo->query('SELECT closed, closed_title, closed_message FROM mfb_status WHERE id = 1 LIMIT 1')->fetch();
+        } catch (PDOException $e) {
+            $status = false;
+        }
+
+        if ($status && (int) $status['closed'] === 0) {
+            return;
+        }
+
+        http_response_code(503);
+        echo json_encode([
+            'success' => false,
+            'closed' => true,
+            'title' => $status ? $this->purifier->purify($status['closed_title']) : '',
+            'message' => $status ? $this->purifier->purify($status['closed_message']) : '',
+        ]);
+        exit;
     }
 
     private function setEmailFooter() {

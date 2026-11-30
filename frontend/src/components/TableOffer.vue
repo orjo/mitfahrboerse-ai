@@ -78,7 +78,7 @@
             const res = await response.json().catch(() => ({}));
 
             if (res.closed) {
-                store.setClosed(true);
+                store.setClosed(true, res.title || '', res.message || '');
             }
 
             return;

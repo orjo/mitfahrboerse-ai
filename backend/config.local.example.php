@@ -7,9 +7,6 @@
 // Beide Dateien sind in .gitignore und kommen nie ins Repo.
 
 return [
-    // true = Börse gesperrt (API antwortet mit 503), false = offen
-    'closed' => false,
-
     'db' => [
         'host' => 'localhost',
         'name' => 'mitfahrboerse',

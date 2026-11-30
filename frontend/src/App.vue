@@ -50,9 +50,11 @@
 
   <main v-else class="bg-beige-300 max-w-2xl p-4 md:p-8 mx-auto my-4 rounded-lg shadow-2xl">
     <div class="rounded-lg h-8 bg-turq-300"></div>
-    <div class="text-gray-300 text-xl text-center rounded-lg p-8">Die Mitfahrbörse hat geschlossen und wird im Sommer
-      {{ REOPEN_YEAR }} wieder geöffnet.
-      <br><br>Vielen Dank fürs Mitmachen und bis nächstes Jahr!
+    <!-- Titel und Text kommen aus der Tabelle mfb_status (API filtert das HTML mit HTMLPurifier) -->
+    <div class="closed-page text-gray-300 text-xl text-center rounded-lg p-8">
+      <h2 v-if="store.closedTitle" class="text-redfont-100 text-2xl mb-4" v-html="store.closedTitle"></h2>
+      <div v-if="store.closedMessage" v-html="store.closedMessage"></div>
+      <div v-else>Die Mitfahrbörse ist derzeit geschlossen.</div>
     </div>
     <div class="rounded-lg h-8 bg-turq-600"></div>
   </main>
@@ -68,7 +70,6 @@ import FormOfferEntry from "./components/FormOfferEntry.vue";
 import TableOffer from "./components/TableOffer.vue";
 import SendRequestForm from "./components/SendRequestForm.vue";
 import { store } from "./store.js";
-import { REOPEN_YEAR } from "./config.js";
 
 const isOnline = computed(() => !store.closed);
 const response = ref({});
