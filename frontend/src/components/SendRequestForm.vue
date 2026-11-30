@@ -1,5 +1,7 @@
 <template>
-  <div class="relative z-10" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <!-- Escape schließt das Fenster; beim Öffnen springt der Fokus ins erste Feld -->
+  <div ref="dialog" class="relative z-10" aria-labelledby="modal-title" role="dialog" aria-modal="true"
+    @keydown.esc="$emit('close-request-form')">
     <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
     <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
       <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
@@ -36,7 +38,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, nextTick } from "vue";
+import { reactive, ref, computed, nextTick, onMounted } from "vue";
 import { store } from '../store.js';
 import { postForm } from '../lib/api.js';
 import { validate, hasErrors } from '../lib/validate.js';
@@ -48,6 +50,11 @@ const props = defineProps(['type', 'id']);
 const emit = defineEmits(['close-request-form', 'email-success', 'email-error']);
 
 const form = reactive({ name: '', subject: '', text: '' });
+const dialog = ref(null);
+
+onMounted(() => {
+  dialog.value?.querySelector('input, textarea')?.focus();
+});
 const errors = ref({});
 const sending = ref(false);
 

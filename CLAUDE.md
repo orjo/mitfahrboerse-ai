@@ -68,7 +68,17 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
   Datumsfelder liefern `JJJJ-MM-TTTHH:MM`; `toDbDateTime`/`toInputDateTime` wandeln für die Datenbank um.
 - `DateTimeField`: sichtbares Feld ist nur Anzeige ("14.08.2026, 15:30 Uhr"), gewählt wird nur über den nativen Picker
   (unsichtbares `datetime-local` darüber, `showPicker()`, Eintippen gesperrt). Nie "tt.mm.jjjj" anzeigen.
-- Neue Abhängigkeiten nur nach Rücksprache: das Bundle soll klein bleiben (aktuell ~83 kB JS, ~17 kB CSS).
+  Der Picker öffnet bei Klick/Tippen und beim Tastaturfokus (Tab); der Fokusrahmen liegt per `peer-focus-visible` auf der Anzeige.
+- Neue Abhängigkeiten nur nach Rücksprache: das Bundle soll klein bleiben (aktuell ~85 kB JS, ~18 kB CSS).
+
+## Barrierefreiheit (Grundregeln)
+
+- Jedes Feld hat ein `<label for>`; Fehler sind per `aria-invalid` + `aria-describedby` mit dem Feld verknüpft.
+- `FormMessages`: Fehler `role="alert"`, Erfolg `role="status"`. Rein dekorative Bilder/Zeichen: `alt=""` bzw. `aria-hidden`.
+- Alles per Tastatur bedienbar und mit sichtbarem Fokus (`focus-visible`). Dialoge: Fokus ins erste Feld, Escape schließt.
+- Login/Registrieren-Umschalter sind Buttons mit `aria-pressed` (keine Tabs, dafür bräuchte es Pfeiltasten-Steuerung).
+- Bekannte offene Punkte: Rot `redfont-100` auf dem Kasten `beige-300` hat nur 3,2:1 Kontrast (Ziel 4,5:1);
+  Tabellenzeilen mit `opacity-75`/`opacity-50` sind kontrastschwach; Dialog hat keine Fokusfalle.
 
 ## Regeln
 

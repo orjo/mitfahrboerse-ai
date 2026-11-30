@@ -11,8 +11,19 @@
         {{ label }}
       </label>
 
-      <div class="mfb-input !flex items-center justify-between gap-2" :class="{ 'mfb-input-error': error }" aria-hidden="true">
-        <span :class="modelValue ? '' : 'text-gray-400'">{{ modelValue ? formatted : label }}</span>
+      <!-- Das unsichtbare native Feld steht vor der Anzeige, damit diese per "peer" den Tastaturfokus sichtbar machen kann -->
+      <input ref="input" :id="id" :name="name" type="datetime-local" :value="modelValue" :min="min" :max="max"
+        :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? errorId : undefined"
+        class="peer absolute inset-0 z-10 w-full h-full opacity-0 cursor-pointer"
+        @pointerdown="openedByPointer = true" @focus="onFocus" @blur="openedByPointer = false"
+        @click="openPicker" @keydown="onKeydown"
+        @input="$emit('update:modelValue', $event.target.value)"
+        @change="$emit('update:modelValue', $event.target.value)" />
+
+      <div class="mfb-input !flex items-center justify-between gap-2
+        peer-focus-visible:border-turq-300 peer-focus-visible:ring-2 peer-focus-visible:ring-turq-300/40"
+        :class="{ 'mfb-input-error': error }" aria-hidden="true">
+        <span :class="modelValue ? '' : 'text-gray-500'">{{ modelValue ? formatted : label }}</span>
         <!-- Kalender-Symbol -->
         <svg class="w-5 h-5 shrink-0 text-turq-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
@@ -20,16 +31,9 @@
           <path d="M16 2v4M8 2v4M3 10h18" />
         </svg>
       </div>
-
-      <input ref="input" :id="id" :name="name" type="datetime-local" :value="modelValue" :min="min" :max="max"
-        :aria-label="label"
-        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-        @click="openPicker" @keydown="onKeydown"
-        @input="$emit('update:modelValue', $event.target.value)"
-        @change="$emit('update:modelValue', $event.target.value)" />
     </div>
 
-    <div v-if="error" class="mt-1 text-sm text-redfont-50">{{ error }}</div>
+    <div v-if="error" :id="errorId" class="mt-1 text-sm text-redfont-50">{{ error }}</div>
   </div>
 </template>
 
@@ -50,6 +54,16 @@ defineEmits(['update:modelValue']);
 
 const input = ref(null);
 const id = `mfb-${props.name}-${Math.random().toString(36).slice(2, 8)}`;
+const errorId = `${id}-error`;
+
+// Fokus per Maus/Finger öffnet die Auswahl schon über den Klick; nur Tastatur-Fokus (Tab) öffnet sie hier
+const openedByPointer = ref(false);
+
+const onFocus = () => {
+  if (!openedByPointer.value) {
+    openPicker();
+  }
+};
 
 // Anzeige z.B. "14.08.2026, 15:30 Uhr"
 const formatted = computed(() => {

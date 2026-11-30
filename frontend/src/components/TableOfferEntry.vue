@@ -3,11 +3,11 @@
     <td colspan="4" class="text-sm px-2 py-2" :class="[isOwnEntry ? 'bg-gray-900' : 'bg-turq-600']">
       <template v-if="props.row.completed === 1">
         <span class="p-[2px] mr-2 rounded opacity-80 bg-red-900 shadow-inner">
-          closed
+          {{ closedText }}
         </span>
       </template>
 
-      {{ isOwnEntry ? ownPrefix : '' }} {{ headerText }} {{ isOwnEntry ? "(" : "von" }}
+      <span v-if="isOwnEntry" aria-hidden="true">⮕ </span>{{ isOwnEntry ? ownPrefix : '' }} {{ headerText }} {{ isOwnEntry ? "(" : "von" }}
       <span class="text-base font-extrabold text-redfont-100" v-html="props.row.name"></span>
       {{ isOwnEntry ? ")" : "" }}
     </td>
@@ -65,7 +65,7 @@ let isOwnEntry = computed(() => {
 
 closedText.value = props.row.type === 'offer' ? 'Alle Plätze vergeben' : 'Suchanfrage inaktiv';
 headerText.value = props.row.type === 'offer' ? 'Angebot' : 'Suchanfrage';
-ownPrefix.value = props.row.type === 'offer' ? '⮕ Dein eigenes' : '⮕ Deine eigene';
+ownPrefix.value = props.row.type === 'offer' ? 'Dein eigenes' : 'Deine eigene';
 
 cPadding.value = "px-2 py-2 sm:px-6 sm:py-4";
 buttonClass.value = "bg-turq-600 text-gray-200 font-bold py-2 px-4 mx-4 my-2 rounded hover:scale-110";

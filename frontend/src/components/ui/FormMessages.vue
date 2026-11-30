@@ -1,6 +1,6 @@
 <template>
   <!-- Rückmeldungen der API über bzw. unter einem Formular (Erfolg oder Fehler) -->
-  <div v-if="text" class="px-3 py-2 rounded bg-turq-600" :class="type === 'error' ? 'text-redfont-50' : 'text-gray-300'">
+  <div v-if="text" :role="type === 'error' ? 'alert' : 'status'" class="px-3 py-2 rounded bg-turq-600" :class="type === 'error' ? 'text-redfont-50' : 'text-gray-300'">
     {{ text }}
   </div>
 </template>

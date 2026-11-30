@@ -1,7 +1,7 @@
 <template>
   <header id="header" ref="header"
     class="max-w-lg mx-auto text-xl text-white text-center flex justify-center items-center">
-    <img
+    <img alt=""
       src="https://whereswallowsflybackwards.wordpress.com/wp-content/uploads/2024/06/cropped-schwalben.webp?w=100" />
     Where Swallows Fly Backwards Mitfahrbörse
   </header>
@@ -14,9 +14,9 @@
 
     <section v-if="loginDisplay" class="text-sm font-thin leading-4">
       <!-- Umschalter Login / Registrieren -->
-      <div class="grid grid-cols-2 rounded overflow-hidden border border-turq-600 text-base leading-6" role="tablist">
-        <button v-for="tab in tabs" :key="tab.value" type="button" role="tab" :aria-selected="loginDisplay === tab.value"
-          class="py-1.5 transition-colors"
+      <div class="grid grid-cols-2 rounded overflow-hidden border border-turq-600 text-base leading-6" role="group" aria-label="Login oder Registrieren">
+        <button v-for="tab in tabs" :key="tab.value" type="button" :aria-pressed="loginDisplay === tab.value ? 'true' : 'false'"
+          class="py-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-turq-300"
           :class="loginDisplay === tab.value ? 'bg-turq-600 text-white' : 'bg-white text-black hover:bg-gray-100'"
           @click="handleMenu(tab.value)">{{ tab.label }}</button>
       </div>
