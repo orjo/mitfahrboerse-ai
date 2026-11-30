@@ -77,8 +77,16 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 - `FormMessages`: Fehler `role="alert"`, Erfolg `role="status"`. Rein dekorative Bilder/Zeichen: `alt=""` bzw. `aria-hidden`.
 - Alles per Tastatur bedienbar und mit sichtbarem Fokus (`focus-visible`). Dialoge: Fokus ins erste Feld, Escape schließt.
 - Login/Registrieren-Umschalter sind Buttons mit `aria-pressed` (keine Tabs, dafür bräuchte es Pfeiltasten-Steuerung).
-- Bekannte offene Punkte: Rot `redfont-100` auf dem Kasten `beige-300` hat nur 3,2:1 Kontrast (Ziel 4,5:1);
-  Tabellenzeilen mit `opacity-75`/`opacity-50` sind kontrastschwach; Dialog hat keine Fokusfalle.
+- Bekannte offene Punkte (vom User am 2026-11-30 bewusst zurückgestellt, Farben bleiben vorerst wie sie sind):
+  - Rot `redfont-100` (#D97674) auf dem Kasten `beige-300` hat nur 3,2:1 Kontrast (Ziel 4,5:1).
+  - Tabellenzeilen mit `opacity-75` (Text ~2,9:1) bzw. erledigte mit `opacity-50` (~2,2:1) sind kontrastschwach.
+  - Der Anfrage-Dialog hat keine Fokusfalle (Tab führt hinaus).
+- Gemerkte Vorschläge dazu (nur auf Wunsch umsetzen):
+  - Variante A (empfohlen): neue Stufe `redfont-75: #F0A09E` (4,85:1 auf `beige-300`, 5,5:1 auf `turq-600`) für alle
+    roten Texte statt `redfont-100`; Fehlermeldungen bleiben `redfont-50` und damit unterscheidbar.
+  - Variante B: `redfont-50` (#FFAEAC, 5,6:1) auch für Überschriften; keine neue Farbe, aber gleich wie Fehlertexte.
+  - Tabelle (bei A und B): Zeilen ohne `opacity`, Text weiß auf `turq-300` (5,4:1), „Anmerkungen:“ weiß und fett statt schwarz;
+    erledigte Einträge statt `opacity-50` auf `turq-600` mit `gray-300`, durchgestrichen, plus Schild (7,6:1).
 
 ## Regeln
 
