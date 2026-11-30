@@ -9,41 +9,42 @@
       font-weight: 400;
       font-display: swap;
       font-optical-sizing: auto;
-      src: url('assets/fonts/Overpass-VariableFont_wght.ttf');
+      src: url('assets/fonts/Overpass-VariableFont_wght.woff2') format('woff2');
     };
   }
 
 /*
-  Schwebende Feld-Labels (Vueform "floating" Labels, z.B. "Name", "Ort")
-  Vueform setzt das Label halb auf die obere Feldkante, mit nur 1px hohem Hintergrund.
-  Auf dem dunkelroten Kasten war die obere Hälfte der Schrift kaum lesbar.
-  Hier: kleiner Reiter links oben auf dem Feld, in den Farben der Buttons (Dunkeltürkis, weiße Schrift).
+  Formularfelder (eigene Komponente FormField.vue, ohne Vueform)
+  Label als kleiner Reiter links oben am Feld, in den Farben der Buttons (Dunkeltürkis, weiße Schrift).
+  Über jedem Feld ist immer genau die Reiterhöhe als Platz reserviert.
 */
 :root {
   /* Höhe des Label-Reiters: Schrift 0.75rem × Zeilenhöhe 1.2 + Padding oben/unten 2 × 0.125rem */
   --mfb-label-tab-height: calc(0.75rem * 1.2 + 0.25rem);
 }
 
-/* Platz über den Feldern für den Reiter, immer reserviert,
-   damit das Layout nicht springt, wenn das Label beim Tippen erscheint */
-.form-input-group {
-  margin-top: var(--mfb-label-tab-height);
+.mfb-field {
+  padding-top: var(--mfb-label-tab-height);
 }
 
-.label-floating > span {
-  @apply bg-turq-600 text-white font-semibold;
-  left: 0;
+.mfb-label-tab {
+  @apply absolute left-0 bg-turq-600 font-semibold pointer-events-none transition-opacity duration-200 whitespace-nowrap;
+  top: 0;
   font-size: 0.75rem;
   line-height: 1.2;
   padding: 0.125rem 0.5rem;
   border-radius: 0.25rem 0.25rem 0 0;
-  /* Unterkante des Reiters auf die obere Feldkante setzen (Vueform positioniert nur die 1px-Linie) */
+  /* Unterkante des Reiters auf die obere Feldkante */
   transform: translateY(-100%);
 }
 
-/* Fehlerzustand: bisherige Fehlerfarbe der Formulare (hellrosa) auf dem dunklen Reiter */
-.label-floating > span.form-color-floating-danger {
-  @apply text-redfont-50;
+.mfb-input {
+  @apply block w-full bg-white text-gray-800 rounded border border-gray-300 px-3 py-1.5 leading-6
+    placeholder:text-gray-400 focus:outline-none focus:border-turq-300 focus:ring-2 focus:ring-turq-300/40;
+}
+
+.mfb-input-error {
+  @apply border-redfont-50;
 }
 
 /* Sperrseite: Text kommt als HTML aus der Datenbank (mfb_status) */

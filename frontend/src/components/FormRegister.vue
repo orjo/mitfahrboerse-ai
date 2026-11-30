@@ -1,66 +1,59 @@
 <template>
-  <Vueform
-    ref="form$"
-    :form-key="formKey"
-    size="md"
-    :endpoint="store.API_URL"
-    method="post"
-    @response="handleResponse"
-    :display-errors="showMessageBag"
-    validate-on=""
-  >
-    <StaticElement name="text_register" class="text-sm text-gray-300">
+  <form class="flex flex-col gap-4" novalidate @submit.prevent="send('register')">
+    <p class="text-sm text-gray-300">
       Um die Mitfahrbörse nutzen zu können, bitten wir dich, deine E-Mail-Adresse zu
-      bestätigen. Du erhältst in Folge eine E-Mail mit dem Code für den Login. Das ist auch alles, 
+      bestätigen. Du erhältst in Folge eine E-Mail mit dem Code für den Login. Das ist auch alles,
       was wir von deinen Daten brauchen. Deine E-Mail-Adresse wird anderen nie
       angezeigt. Erst wenn du mit anderen Nutzer*innen in Kontakt trittst, sehen ausschließlich diese deine E-Mail-Adresse.
-    </StaticElement>
+    </p>
 
-    <TextElement name="email" placeholder="E-Mail" rules="required|email" />
+    <FormMessages :text="message" type="error" />
 
-    <GroupElement name="buttons">
-      <ButtonElement name="resendEmail" align="left" @click="resendEmail" :columns="defaultColumn" secondary>E-Mail erneut zusenden</ButtonElement>
-      <ButtonElement name="submit" align="right" @click="register" :columns="defaultColumn"> registrieren </ButtonElement>
-    </GroupElement>
-  </Vueform>
+    <FormField v-model="form.email" name="email" label="E-Mail" type="email" autocomplete="email" :error="errors.email" />
+
+    <div class="flex justify-between gap-4">
+      <BaseButton variant="secondary" :disabled="sending" @click="send('resendRegisterEmail')">E-Mail erneut zusenden</BaseButton>
+      <BaseButton type="submit" :disabled="sending">registrieren</BaseButton>
+    </div>
+  </form>
 </template>
 
 <script setup>
-    import { ref, nextTick, watch } from 'vue';
-    import { store } from '../store.js'; 
+import { reactive, ref } from 'vue';
+import { store } from '../store.js';
+import { postForm } from '../lib/api.js';
+import { validate, hasErrors } from '../lib/validate.js';
+import FormField from './ui/FormField.vue';
+import BaseButton from './ui/BaseButton.vue';
+import FormMessages from './ui/FormMessages.vue';
 
-    const form$ = ref(null);
-    let showMessageBag = ref(false);
-    let formKey = ref('register');
-    const emit = defineEmits(['response']);
+const emit = defineEmits(['response']);
 
-    const defaultColumn = {
-      default: { container: 6 },
-      sm: { container: 6 },
-    };
+const form = reactive({ email: '' });
+const errors = ref({});
+const message = ref('');
+const sending = ref(false);
 
-    const register = async() => {
-      formKey.value = 'register';
-      await nextTick();
-      form$.value.submit();
-    }
+// formKey: 'register' (neu registrieren) oder 'resendRegisterEmail' (Code noch einmal schicken)
+const send = async (formKey) => {
+  message.value = '';
+  errors.value = validate(form, {
+    email: { label: 'E-Mail', required: true, email: true },
+  });
 
-    const resendEmail = async() => {
-      formKey.value = 'resendRegisterEmail';
-      await nextTick();
+  if (hasErrors(errors.value)) {
+    return;
+  }
 
-      form$.value.submit();
-    }
+  sending.value = true;
+  const { data } = await postForm(formKey, { email: form.email.trim() });
+  sending.value = false;
 
-    const handleResponse = (response) => {
-        if (response.data.success) {
-            emit('response', response);
-            store.setEmail(form$.value.data.email);
-
-            showMessageBag.value = false;
-        } else {
-          showMessageBag.value = true;
-          form$.value.messageBag.append(response.data.message);
-        }
-    }
+  if (data.success) {
+    store.setEmail(form.email.trim());
+    emit('response', data);
+  } else {
+    message.value = data.message || 'Das hat leider nicht geklappt.';
+  }
+};
 </script>

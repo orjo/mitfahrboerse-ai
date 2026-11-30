@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Swallows Mitfahrbörse: Monorepo mit `frontend/` (Vue 3, Vite, Tailwind, Vueform) und `backend/` (PHP, PDO/MySQL, PHPMailer, HTMLPurifier, ohne Composer).
+Swallows Mitfahrbörse: Monorepo mit `frontend/` (Vue 3, Vite, Tailwind, ohne Formular-Bibliothek) und `backend/` (PHP, PDO/MySQL, PHPMailer, HTMLPurifier, ohne Composer).
 Kommunikation mit dem User auf Deutsch.
 
 ## Befehle
@@ -42,8 +42,17 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 ## Design
 
 - Nur Farben aus der Palette in `frontend/tailwind.config.js` verwenden (`turq`, `beige`, `redfont`). Dunkeltürkis `turq-600` mit weißer Schrift wie bei den Buttons.
-- Schwebende Feld-Labels (Vueform-Placeholder) sind global in `frontend/src/index.css` gestylt: kleiner Reiter links oben am Feld
-  (`turq-600`, weiße Schrift, 4px Radius nur oben). `.form-input-group` bekommt oben genau die Reiterhöhe (`--mfb-label-tab-height`) als Abstand.
+- Feld-Labels: kleiner Reiter links oben am Feld (`.mfb-label-tab` in `frontend/src/index.css`: `turq-600`, weiße Schrift, 4px Radius nur oben),
+  sichtbar sobald das Feld einen Wert hat (Datumsfelder immer). `.mfb-field` reserviert oben genau die Reiterhöhe (`--mfb-label-tab-height`).
+
+## Formulare (ohne Formular-Bibliothek)
+
+- Kein Vueform mehr: reines Vue 3 + Tailwind. Bausteine in `frontend/src/components/ui/`:
+  `FormField` (Text, E-Mail, Passwort, `datetime-local`, mehrzeilig), `BaseButton` (`primary`/`secondary`), `FormMessages`, `RangeSlider`, `SwitchToggle`.
+- Prüfung: `frontend/src/lib/validate.js` (`required`, `email`, `maxLength`, `min`/`max` für Datum). Geprüft wird beim Absenden.
+- API-Aufrufe: `postForm(formKey, fields)` in `frontend/src/lib/api.js` (POST mit FormData, setzt bei 503 die Sperrseite).
+  Datumsfelder liefern `JJJJ-MM-TTTHH:MM`; `toDbDateTime`/`toInputDateTime` wandeln für die Datenbank um.
+- Neue Abhängigkeiten nur nach Rücksprache: das Bundle soll klein bleiben (aktuell ~83 kB JS, ~17 kB CSS).
 
 ## Regeln
 

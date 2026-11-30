@@ -2,7 +2,7 @@
     <div class="max-w-full overflow-x-auto">
         <span class="text-redfont-100">Angebote Mitfahrgelegenheiten</span>
         <div v-if="offerRows.data.length <= 0" class="text-sm text-gray-300 font-thin italic">Derzeit noch keine Angebote</div>
-        <table class="table-auto text-left w-full max-w-full text-sm rtl:text-right text-gray-300">
+        <table class="table-auto border-separate border-spacing-0 text-left w-full max-w-full text-sm rtl:text-right text-gray-300">
             <template v-for="row in offerRows.data" :key="row.id">
                 <tbody :ref="(el) => entryRef[parseInt(row.id)] = el" class="shadow-md">
                     <TableOfferEntry 
@@ -20,7 +20,7 @@
 
         <span class="text-redfont-100">Suchanfragen Mitfahrgelegenheiten</span>
         <div v-if="searchRows.data.length <= 0" class="text-sm text-gray-300 font-thin italic">Derzeit noch keine Anfragen</div>
-        <table class="table-auto text-left w-full max-w-full text-sm rtl:text-right text-gray-300">
+        <table class="table-auto border-separate border-spacing-0 text-left w-full max-w-full text-sm rtl:text-right text-gray-300">
             <template v-for="row in searchRows.data" :key="row.id">
                 <tbody :ref="(el) => entryRef[parseInt(row.id)] = el" class="shadow-md">
                     <TableOfferEntry 

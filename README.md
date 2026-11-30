@@ -1,6 +1,6 @@
 # Swallows Mitfahrbörse
 
-Monorepo aus Frontend (Vue 3 + Vite + Tailwind + Vueform) und Backend (PHP + MySQL, ohne Framework).
+Monorepo aus Frontend (Vue 3 + Vite + Tailwind) und Backend (PHP + MySQL, ohne Framework).
 Läuft live unter `/mitfahrboerse/`, die API unter `/mitfahrboerse/api/`.
 
 ```

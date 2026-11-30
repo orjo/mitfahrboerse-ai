@@ -3,14 +3,6 @@ export default {
   content: [
     './index.html',
     './src/**/*.{vue,js,ts}',
-    './vueform.config.js',
-    './node_modules/@vueform/vueform/themes/tailwind/**/*.{vue,js}',
-  ],
-  purge: [
-    './index.html',
-    './src/**/*.{vue,js,ts}',
-    './vueform.config.js',
-    './node_modules/@vueform/vueform/themes/tailwind/**/*.{vue,js}',
   ],
   theme: {
     extend: {
@@ -39,28 +31,10 @@ export default {
         },
       },
 
-      form: (theme) => ({
-        primary: theme('colors.turq.600'),
-        danger: theme('colors.redfont.50'),
-        success:  theme('colors.gray.300'),
-        bgColors: {
-          btnSecondary: theme('colors.turq.300'),
-          success: theme('colors.turq.600'),
-        },
-        textColors: {
-          btnSecondary: '#fff',
-        },
-        borderColors: {
-          hr: theme('colors.beige.600'),
-        }
-      }),
     },
     
   },
-  plugins: [
-    require('@vueform/vueform/tailwind'),
-  ],
+  plugins: [],
   darkMode: false,
-  vfDarkMode: false,
 }
 

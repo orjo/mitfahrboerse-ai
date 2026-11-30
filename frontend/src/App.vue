@@ -13,31 +13,31 @@
     </section>
 
     <section v-if="loginDisplay" class="text-sm font-thin leading-4">
-      <Vueform ref="menu">
-        <RadiogroupElement name="menu" view="tabs" :items="[
-          { value: 'Login', label: 'Login' },
-          { value: 'Register', label: 'Registrieren' }
-        ]" default="Login" @change="handleMenu" />
-      </Vueform>
+      <!-- Umschalter Login / Registrieren -->
+      <div class="grid grid-cols-2 rounded overflow-hidden border border-turq-600 text-base leading-6" role="tablist">
+        <button v-for="tab in tabs" :key="tab.value" type="button" role="tab" :aria-selected="loginDisplay === tab.value"
+          class="py-1.5 transition-colors"
+          :class="loginDisplay === tab.value ? 'bg-turq-600 text-white' : 'bg-white text-black hover:bg-gray-100'"
+          @click="handleMenu(tab.value)">{{ tab.label }}</button>
+      </div>
 
       <div class="p-4"></div>
 
-      <FormLogin v-if="loginDisplay == 'login'" :justregistered="justregistered" @switch-to-register="handleMenu" />
+      <FormLogin v-if="loginDisplay == 'login'" class="text-base leading-6" :justregistered="justregistered" @switch-to-register="handleMenu" />
 
-      <FormRegister v-else-if="loginDisplay == 'register'" @response="handleRegisterResponse" />
+      <FormRegister v-else-if="loginDisplay == 'register'" class="text-base leading-6" @response="handleRegisterResponse" />
     </section>
 
     <section v-else class="text-xs font-thin leading-4 text-redfont-100">
-      <Vueform>
- 
-        <ButtonElement @click="store.logout()" name="logout" :label="`Eingelogged als ${store.email}`"
-          :columns="{ container: 12, label: 8, wrapper: 12 }" full> Logout </ButtonElement>
-        <StaticElement name="spacer" tag="hr" />
-      </Vueform>
+      <div class="grid grid-cols-3 items-center gap-4 text-base leading-6">
+        <span class="col-span-2 break-all">Eingelogged als {{ store.email }}</span>
+        <BaseButton class="w-full" @click="store.logout()">Logout</BaseButton>
+      </div>
+      <hr class="mt-4 border-turq-600" />
 
       <div class="p-2"></div>
 
-      <Vueform ref="messageDisplay" />
+      <FormMessages class="mb-4 text-base leading-6" :text="message.text" :type="message.type" />
 
       <FormOfferEntry ref="entryController" @scroll-to-id="onScrollToId" />
     </section>
@@ -63,31 +63,35 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch, onMounted, onBeforeMount } from "vue";
+import { ref, reactive, computed, nextTick, watch, onMounted, onBeforeMount } from "vue";
 import FormRegister from "./components/FormRegister.vue";
 import FormLogin from "./components/FormLogin.vue";
 import FormOfferEntry from "./components/FormOfferEntry.vue";
 import TableOffer from "./components/TableOffer.vue";
 import SendRequestForm from "./components/SendRequestForm.vue";
+import BaseButton from "./components/ui/BaseButton.vue";
+import FormMessages from "./components/ui/FormMessages.vue";
 import { store } from "./store.js";
 
 const isOnline = computed(() => !store.closed);
-const response = ref({});
-const messageDisplay = ref(null);
-const menu = ref(null);
 const header = ref(null);
 const entryController = ref(null);
 const tableDisplay = ref(null);
-let loginDisplay = ref("login");
-let justregistered = ref(false);
-let showSendRequestForm = ref(false);
-let requestFormType = ref('search');
-let requestFormId = ref(null);
+const loginDisplay = ref("login");
+const justregistered = ref(false);
+const showSendRequestForm = ref(false);
+const requestFormType = ref('search');
+const requestFormId = ref(null);
+// Rückmeldung oben im eingeloggten Bereich (z.B. nach dem Senden einer Anfrage)
+const message = reactive({ text: '', type: 'success' });
 
+const tabs = [
+  { value: 'login', label: 'Login' },
+  { value: 'register', label: 'Registrieren' },
+];
 
-const handleRegisterResponse = async (response) => {
-  if (response.data.success) {
-    menu.value.el$("menu").update("Login");
+const handleRegisterResponse = async (data) => {
+  if (data.success) {
     loginDisplay.value = "login";
 
     await nextTick();
@@ -96,16 +100,10 @@ const handleRegisterResponse = async (response) => {
   }
 };
 
-const handleMenu = (event) => {
+// akzeptiert 'login'/'register' (Tabs) und 'Login'/'Register' (Link "Code vergessen?")
+const handleMenu = (tab) => {
   justregistered.value = false;
-
-  if (event == "Login") {
-    loginDisplay.value = "login";
-    menu.value.el$("menu").update("Login");
-  } else if (event == "Register") {
-    loginDisplay.value = "register";
-    menu.value.el$("menu").update("Register");
-  }
+  loginDisplay.value = String(tab).toLowerCase() === 'register' ? 'register' : 'login';
 };
 
 const onEditOfferEntry = (id) => {
@@ -134,21 +132,23 @@ const onCloseRequestForm = () => {
   showSendRequestForm.value = false;
 }
 
-const displayMessage = (message) => {
+const displayMessage = (text) => {
   scrollToTop();
-  messageDisplay.value.messageBag.clear();
-  messageDisplay.value.messageBag.append(message, 'message');
+  message.text = text;
+  message.type = 'success';
 }
 
-const displayErrorMessage = (message) => {
+const displayErrorMessage = (text) => {
   scrollToTop();
-  messageDisplay.value.messageBag.clear();
-  messageDisplay.value.messageBag.append(message);
+  message.text = text;
+  message.type = 'error';
 }
 
 watch(
   () => store.loggedIn,
   (loggedIn) => {
+    message.text = '';
+
     if (loggedIn) {
       loginDisplay.value = false;
     } else {
@@ -192,24 +192,3 @@ onBeforeMount(() => {
 });
 </script>
 
-<style lang="css">
-#logout__label {
-  pointer-events: none !important;
-}
-
-
-.form-color-danger {
-  color: blueviolet;
-}
-:root,
-:before,
-:after,
-* {
-  --vf-primary: #07bf9b;
-  --vf-primary-darker: #06ac8b;
-  --vf-color-danger: #6666AA;
-  --vf-danger-lighter: #fee2e2;
-  --vf-success: #10b981;
-  --vf-success-lighter: #d1fae5;
-}
-</style>
