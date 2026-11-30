@@ -1,6 +1,7 @@
-# Nur index.php ist von außen aufrufbar. Konfiguration und Bibliotheken bleiben gesperrt.
+# Von außen soll nur index.php (der Einstieg der API) aufgerufen werden.
+# Konfiguration und Hilfsskripte sperren; der Ordner src/ hat eine eigene .htaccess (komplett gesperrt).
 Options -Indexes
 
-<FilesMatch "^(config\.local\.php|config\.local\.example\.php|config\.php|Controller\.php)$">
+<FilesMatch "^(config\.local\.php|config\.local\.example\.php|config\.production\.php|config\.php|get_oauth_token\.php)$">
     Require all denied
 </FilesMatch>

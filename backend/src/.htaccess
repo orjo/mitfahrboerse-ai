@@ -1,0 +1,2 @@
+# Programmcode der API: nur über index.php eingebunden, nie direkt aufrufbar
+Require all denied

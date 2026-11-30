@@ -1,6 +1,6 @@
 import { store } from '../store.js';
 
-// Schickt ein Formular an die PHP-API (immer POST mit FormData, wie es Controller.php erwartet).
+// Schickt ein Formular an die PHP-API (immer POST mit FormData, wie es backend/index.php erwartet).
 // Gibt { ok, status, data } zurück. data ist das JSON der Antwort, oder {} wenn keines kam.
 export const postForm = async (formKey, fields = {}) => {
   const formData = new FormData();

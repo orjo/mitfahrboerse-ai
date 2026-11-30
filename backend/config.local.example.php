@@ -7,6 +7,9 @@
 // Beide Dateien sind in .gitignore und kommen nie ins Repo.
 
 return [
+    // true = PHP-Fehler direkt in der Antwort anzeigen (nur lokal!), false = nur ins Server-Log
+    'debug' => false,
+
     'db' => [
         'host' => 'localhost',
         'name' => 'mitfahrboerse',

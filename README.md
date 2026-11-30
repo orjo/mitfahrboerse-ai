@@ -116,4 +116,4 @@ Den Ordner `mitfahrboerse/` per FTP in den Webroot laden (z.B. `htdocs/mitfahrbo
 - **Passwort geändert?** In `config.production.php` eintragen, neu bauen und hochladen.
 - `dist/` ist in `.gitignore`, enthält aber nach dem Build Zugangsdaten. Den Ordner nicht weitergeben.
 
-`backend/.htaccess` sperrt auf Apache den direkten Aufruf von Konfiguration und Controller.
+`backend/.htaccess` sperrt auf Apache den direkten Aufruf der Konfiguration, `backend/src/.htaccess` den Programmcode in `src/`. Gedacht ist von außen nur `api/index.php`.

@@ -9,6 +9,7 @@ Kommunikation mit dem User auf Deutsch.
 - `npm run dev`: PHP-Server (:8000) und Vite (:5173), Vite-Proxy `/mitfahrboerse/api` → PHP
 - `npm run build`: erzeugt den Deploy-Ordner `dist/mitfahrboerse/` (Frontend + `api/`)
 - `npm run db:admin`: phpMyAdmin auf :8080 (Homebrew-Installation)
+- `npm run test:api`: spielt alle API-Aktionen gegen den lokalen PHP-Server durch (Testuser `*@api-test.example`, räumt selbst auf). Nach Backend-Änderungen laufen lassen.
 - Lokale DB: MariaDB über Homebrew (`brew services start mariadb`), DB `mitfahrboerse`, User `mfb_dev` (Passwort in `config.local.php`), Schema `db/schema.sql`
 - Lokale Mails: Mailpit (`brew services start mailpit`), SMTP :1025, Web-UI http://localhost:8025 (API: `/api/v1/messages`)
 
@@ -27,23 +28,30 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 ## Architektur
 
 - Das Frontend läuft unter der Basis `/mitfahrboerse` und ruft die API immer unter `/mitfahrboerse/api/` auf (`frontend/src/store.js`).
-- Die API ist eine einzige Datei als Einstieg (`backend/index.php`). `Controller.php` verteilt über `$_POST['formKey']`. Alle Anfragen sind POST.
+- API-Einstieg ist `backend/index.php` (lädt Config, Bibliotheken und `src/`, fängt alle Fehler als JSON ab). Alle Anfragen sind POST.
+  `src/App.php` verteilt über `$_POST['formKey']`; Fachlogik in `src/Users.php` (Login, Registrierung, Zeitsperre), `src/Entries.php` (Einträge),
+  `src/Mail.php` (Mails, Nutzereingaben werden HTML-escaped), `src/Status.php` (offen/geschlossen), `src/Http.php` (Eingaben, JSON-Antworten).
+- Jede Antwort ist JSON. Fachliche Fehler: `Http::fail()`; Unerwartetes: `Http::serverError()` (Details nur ins Server-Log, HTTP 500).
+- PHP-Fehler werden nur mit `'debug' => true` in der Config angezeigt (lokal), in Produktion nur geloggt.
+- Produktion läuft auf **PHP 7.2**: keine neuere Syntax (keine typisierten Properties, `fn`, `match`, `?->`, `str_contains`, Trailing Commas in Aufrufen).
+- Login-Codes: `Users::newCode()` = 6 Zeichen aus `random_bytes` (das Frontend erwartet genau 6 Zeichen).
+- Eigene Einträge (`own_entries`) liefert `fetchOffers` nur bei gültigem Login (E-Mail + Code).
 - Die Authentifizierung läuft über E-Mail und Code: Jeder autorisierte Request schickt `email` und `code` mit.
 - Konfiguration: `backend/config.php` lädt immer `config.local.php` im eigenen Ordner (Vorlage `config.local.example.php`).
-  Dort stehen DB, SMTP, `base_url` und `timeout_user_actions`.
+  Dort stehen `debug`, DB, SMTP, `base_url` und `timeout_user_actions`.
   - Lokal: `backend/config.local.php` (MariaDB `mfb_dev`, Mails an Mailpit `localhost:1025`, `secure => 'none'`).
   - Produktion: `backend/config.production.php`. `npm run build` kopiert sie nach `dist/mitfahrboerse/api/config.local.php`.
   - Beide Dateien sind gitignored. Inhalte nie ausgeben, committen oder in den Chat schreiben.
 - Die jährlichen Zeitfenster stehen in `frontend/src/config.js`.
 - Offen/geschlossen und der Sperrtext stehen in der DB-Tabelle `mfb_status` (eine Zeile, `id = 1`: `closed`, `closed_title`, `closed_message`).
-  `Controller::respondIfClosed()` antwortet bei geschlossen mit 503 `{closed, title, message}` (HTMLPurifier). Fehlt Tabelle/Zeile, gilt geschlossen.
+  `Status::respondIfClosed()` antwortet bei geschlossen mit 503 `{closed, title, message}` (HTMLPurifier). Fehlt Tabelle/Zeile, gilt geschlossen.
   Das Frontend (`TableOffer.vue` → `store.setClosed()` → `App.vue`) rendert die Sperrseite in Vue.
 
 ## Design
 
 - Nur Farben aus der Palette in `frontend/tailwind.config.js` verwenden (`turq`, `beige`, `redfont`). Dunkeltürkis `turq-600` mit weißer Schrift wie bei den Buttons.
 - Feld-Labels: kleiner Reiter links oben am Feld (`.mfb-label-tab` in `frontend/src/index.css`: `turq-600`, weiße Schrift, 4px Radius nur oben),
-  sichtbar sobald das Feld einen Wert hat (Datumsfelder immer). `.mfb-field` reserviert oben genau die Reiterhöhe (`--mfb-label-tab-height`).
+  sichtbar sobald das Feld einen Wert hat. `.mfb-field` reserviert oben genau die Reiterhöhe (`--mfb-label-tab-height`).
 
 ## Formulare (ohne Formular-Bibliothek)
 
