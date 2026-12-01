@@ -1,11 +1,12 @@
 <template>
   <!--
     Aktive Einträge: helles Türkis, weiße Schrift (5,4:1).
-    Inaktive Einträge (Alle Plätze vergeben / Suchanfrage inaktiv): durchgehend dunkel, gedämpfte Schrift (7,6:1),
-    Ort und Zeiten durchgestrichen, Schild im Kopf. Keine Transparenz mehr (die drückte den Kontrast unter 3:1).
+    Inaktive Einträge (Alle Plätze vergeben / Suchanfrage inaktiv): ausgegraut (farbloses Grau mit diagonalen Streifen,
+    Schrift gray-100 ab 5:1), roter Balken links, Werte durchgestrichen, Schild im Kopf.
+    Keine Transparenz (die drückte den Kontrast unter 3:1). Farben: .mfb-inactive* in index.css.
   -->
-  <tr class="mfb-row">
-    <td colspan="4" class="text-sm px-2 py-2 text-white" :class="[isOwnEntry ? 'bg-gray-900' : 'bg-turq-600']">
+  <tr class="mfb-row" :class="{ 'mfb-inactive-head': isInactive }">
+    <td colspan="4" class="text-sm px-2 py-2 text-white" :class="[isInactive ? '' : (isOwnEntry ? 'bg-gray-900' : 'bg-turq-600')]">
       <span v-if="isInactive" class="inline-block px-2.5 py-0.5 mr-2 rounded bg-red-900 text-white font-semibold">
         {{ closedText }}
       </span>
@@ -16,7 +17,7 @@
     </td>
   </tr>
 
-  <tr class="mfb-row text-xs text-white uppercase bg-turq-600">
+  <tr class="mfb-row text-xs text-white uppercase" :class="isInactive ? 'mfb-inactive-head' : 'bg-turq-600'">
       <th scope="col" :class="cPadding">Ort</th>
       <th scope="col" :class="cPadding">Plätze</th>
       <th scope="col" :class="cPadding">Hin</th>
@@ -68,9 +69,9 @@ let isOwnEntry = computed(() => {
 
 const isInactive = computed(() => props.row.completed === 1);
 
-// Aktiv: helles Türkis + weiße Schrift (Anmerkungen-Text gray-100, Label weiß fett). Inaktiv: dunkel + gray-300.
-const rowClass = computed(() => (isInactive.value ? 'bg-turq-600 text-gray-300' : 'bg-turq-300 text-gray-100'));
-const strikeClass = computed(() => (isInactive.value ? 'line-through decoration-2' : 'text-white'));
+// Aktiv: helles Türkis + weiße Schrift (Anmerkungen-Text gray-100, Label weiß fett). Inaktiv: ausgegraut, siehe .mfb-inactive.
+const rowClass = computed(() => (isInactive.value ? 'mfb-inactive text-gray-100' : 'bg-turq-300 text-gray-100'));
+const strikeClass = computed(() => (isInactive.value ? 'line-through' : 'text-white'));
 
 closedText.value = props.row.type === 'offer' ? 'Alle Plätze vergeben' : 'Suchanfrage inaktiv';
 headerText.value = props.row.type === 'offer' ? 'Angebot' : 'Suchanfrage';

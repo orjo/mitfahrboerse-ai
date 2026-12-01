@@ -81,7 +81,8 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
   Wo bisher unterschiedliche Textfarben verwendet werden, bleiben sie unterschiedlich (Wunsch des Users).
   - `redfont-100` = Überschriften/Labels `#F0A09E` (4,9:1 auf `beige-300`), `redfont-50` = Fehler `#FFCFCD` (7,2:1), bewusst unterschiedlich hell.
   - Tabelle (`TableOfferEntry.vue`): aktiv = `turq-300`, Werte weiß (5,4:1), Anmerkung `gray-100` (4,9:1), Label weiß fett;
-    inaktiv (completed = 1) = `turq-600`, Text `gray-300` (7,6:1), Werte durchgestrichen, Schild `bg-red-900` mit weißer Schrift.
+    inaktiv (completed = 1) = ausgegraut: `.mfb-inactive` (Grau #646A69/#5E6463 diagonal gestreift, Text `gray-100` ≥ 5:1),
+    Kopfzeilen `.mfb-inactive-head` (#3F4443), roter Balken links, Werte durchgestrichen, Schild `bg-red-900` mit weißer Schrift.
   - Schalter: Spur aus `gray-300`, an weiß (nicht `turq-600`, das verschwindet auf dem Kasten), Kreis `turq-300`.
   - Tabellenzeilen haben `.mfb-row` (`will-change: opacity`), sonst zeigt Chrome feine Nähte zwischen den Zellen.
 - Bekannter offener Punkt: Der Anfrage-Dialog hat keine Fokusfalle (Tab führt hinaus).
