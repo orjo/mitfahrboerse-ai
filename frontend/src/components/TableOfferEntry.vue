@@ -7,7 +7,7 @@
   -->
   <tr class="mfb-row" :class="{ 'mfb-inactive-head': isInactive }">
     <td colspan="4" class="text-sm px-2 py-2 text-white" :class="[isInactive ? '' : (isOwnEntry ? 'bg-gray-900' : 'bg-turq-600')]">
-      <span v-if="isInactive" class="inline-block px-2.5 py-0.5 mr-2 rounded bg-red-900 text-white font-semibold">
+      <span v-if="isInactive" class="inline-block px-2.5 py-0.5 mr-2 rounded bg-redfont-100 text-turq-600 font-semibold">
         {{ closedText }}
       </span>
 

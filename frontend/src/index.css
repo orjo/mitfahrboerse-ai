@@ -95,7 +95,7 @@
   Inaktive Einträge (TableOfferEntry.vue): "ausgegraut"
   - farbloses Grau statt Türkis, feine diagonale Streifen; Schrift gray-100 auf beiden Streifen ≥ 5:1
   - Kopfzeilen dunkleres Grau, weiße Schrift
-  - roter Balken links als eindeutige Markierung (zusätzlich zum Schild)
+  - Balken links in redfont-100 (Rot der Überschriften) als eindeutige Markierung, zusätzlich zum Schild
 */
 .mfb-inactive {
   background: repeating-linear-gradient(135deg, #646A69 0 10px, #5E6463 10px 20px);
@@ -106,5 +106,5 @@
 .mfb-inactive > td:first-child,
 .mfb-inactive-head > td:first-child,
 .mfb-inactive-head > th:first-child {
-  box-shadow: inset 5px 0 0 theme('colors.red.900');
+  box-shadow: inset 5px 0 0 theme('colors.redfont.100');
 }
