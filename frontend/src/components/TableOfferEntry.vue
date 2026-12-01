@@ -8,13 +8,18 @@
   <tr class="mfb-row" :class="{ 'mfb-inactive-head': isInactive }">
     <!-- gleicher waagrechter Abstand wie die Spalten darunter (cPadding), damit Schild/Text bündig mit "ORT" stehen -->
     <td colspan="4" class="text-sm px-2 sm:px-6 py-2 text-white" :class="[isInactive ? '' : (isOwnEntry ? 'bg-gray-900' : 'bg-turq-600')]">
-      <span v-if="isInactive" class="inline-block px-2.5 py-0.5 mr-2 rounded bg-redfont-100 text-turq-600 font-semibold">
-        {{ closedText }}
-      </span>
+      <!-- links das Schild (nur inaktiv), rechts "Angebot von …" in einer dezent dunkleren Fläche -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span v-if="isInactive" class="inline-block px-2.5 py-0.5 rounded bg-redfont-100 text-turq-600 font-semibold">
+          {{ closedText }}
+        </span>
 
-      <span v-if="isOwnEntry" aria-hidden="true">⮕ </span>{{ isOwnEntry ? ownPrefix : '' }} {{ headerText }} {{ isOwnEntry ? "(" : "von" }}
-      <span class="text-base font-extrabold text-redfont-100" v-html="props.row.name"></span>
-      {{ isOwnEntry ? ")" : "" }}
+        <span class="ml-auto px-2.5 py-0.5 rounded bg-black/25 ring-1 ring-white/10">
+          <span v-if="isOwnEntry" aria-hidden="true">⮕ </span>{{ isOwnEntry ? ownPrefix : '' }} {{ headerText }} {{ isOwnEntry ? "(" : "von" }}
+          <span class="text-base font-extrabold text-redfont-100" v-html="props.row.name"></span>
+          {{ isOwnEntry ? ")" : "" }}
+        </span>
+      </div>
     </td>
   </tr>
 
