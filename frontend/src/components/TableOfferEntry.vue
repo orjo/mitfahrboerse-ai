@@ -1,11 +1,14 @@
 <template>
-  <tr>
-    <td colspan="4" class="text-sm px-2 py-2" :class="[isOwnEntry ? 'bg-gray-900' : 'bg-turq-600']">
-      <template v-if="props.row.completed === 1">
-        <span class="p-[2px] mr-2 rounded opacity-80 bg-red-900 shadow-inner">
-          {{ closedText }}
-        </span>
-      </template>
+  <!--
+    Aktive Einträge: helles Türkis, weiße Schrift (5,4:1).
+    Inaktive Einträge (Alle Plätze vergeben / Suchanfrage inaktiv): durchgehend dunkel, gedämpfte Schrift (7,6:1),
+    Ort und Zeiten durchgestrichen, Schild im Kopf. Keine Transparenz mehr (die drückte den Kontrast unter 3:1).
+  -->
+  <tr class="mfb-row">
+    <td colspan="4" class="text-sm px-2 py-2 text-white" :class="[isOwnEntry ? 'bg-gray-900' : 'bg-turq-600']">
+      <span v-if="isInactive" class="inline-block px-2.5 py-0.5 mr-2 rounded bg-red-900 text-white font-semibold">
+        {{ closedText }}
+      </span>
 
       <span v-if="isOwnEntry" aria-hidden="true">⮕ </span>{{ isOwnEntry ? ownPrefix : '' }} {{ headerText }} {{ isOwnEntry ? "(" : "von" }}
       <span class="text-base font-extrabold text-redfont-100" v-html="props.row.name"></span>
@@ -13,32 +16,32 @@
     </td>
   </tr>
 
-  <tr class="text-xs text-white uppercase bg-turq-600 opacity-100">
+  <tr class="mfb-row text-xs text-white uppercase bg-turq-600">
       <th scope="col" :class="cPadding">Ort</th>
       <th scope="col" :class="cPadding">Plätze</th>
       <th scope="col" :class="cPadding">Hin</th>
       <th scope="col" :class="cPadding">Retour</th>
   </tr>
 
-  <tr class="bg-turq-300 border-turq-600 border-b-2" :class="[props.row.completed === 1 ? 'opacity-50' : 'opacity-75']">
-    <td :class="cPadding">{{ props.row.location }}</td>
-    <td :class="cPadding">{{ props.row.seats }}</td>
-    <td :class="cPadding">{{ formatDate(props.row.departure_time_towards) }}</td>
-    <td :class="cPadding">{{ formatDate(props.row.departure_time_return) }}</td>
+  <tr class="mfb-row border-turq-600 border-b-2" :class="rowClass">
+    <td :class="[cPadding, strikeClass]">{{ props.row.location }}</td>
+    <td :class="[cPadding, strikeClass]">{{ props.row.seats }}</td>
+    <td :class="[cPadding, strikeClass]">{{ formatDate(props.row.departure_time_towards) }}</td>
+    <td :class="[cPadding, strikeClass]">{{ formatDate(props.row.departure_time_return) }}</td>
   </tr>
 
-  <tr class="bg-turq-300 border-turq-600" :class="[props.row.completed === 1 ? 'opacity-50' : 'opacity-75']">
-    <td colspan="4" class="font-medium text-gray-300 text-white px-2 py-2 sm:px-6 sm:py-2">
-      <span class="font-extrabold text-black">Anmerkungen: </span>
+  <tr class="mfb-row border-turq-600" :class="rowClass">
+    <td colspan="4" class="font-medium px-2 py-2 sm:px-6 sm:py-2">
+      <span class="font-extrabold text-white">Anmerkungen: </span>
       <span v-html="props.row.remarks"></span>
     </td>
   </tr>
 
-  <tr v-if="!store.formMode" class="border-b-8 bg-turq-300 border-turq-600" :class="[props.row.completed === 1 ? 'opacity-50' : 'opacity-75']">
+  <tr v-if="!store.formMode" class="mfb-row border-b-8 border-turq-600" :class="rowClass">
     <td colspan="4" class="text-right">
-      <button v-if="store.loggedIn && props.ownEntries.includes(props.row.id)" :class="buttonClass"
+      <button v-if="store.loggedIn && props.ownEntries.includes(props.row.id)" :class="[buttonClass, isInactive ? 'border border-gray-300' : '']"
         @click="emitEdit(props.row.id)">Eigenen Eintrag editieren</button>
-      <button v-else-if="props.row.completed !==1 && store.loggedIn" :class="buttonClass" @click="sendRequest(props.row.type, props.row.id)">
+      <button v-else-if="!isInactive && store.loggedIn" :class="buttonClass" @click="sendRequest(props.row.type, props.row.id)">
         {{ props.row.type === 'search' ? 'Antwort senden' : 'Anfrage senden' }}
       </button>
     </td>
@@ -62,6 +65,12 @@ let ownPrefix = ref('');
 let isOwnEntry = computed(() => {
   return props.ownEntries.includes(props.row.id)
 });
+
+const isInactive = computed(() => props.row.completed === 1);
+
+// Aktiv: helles Türkis + weiße Schrift (Anmerkungen-Text gray-100, Label weiß fett). Inaktiv: dunkel + gray-300.
+const rowClass = computed(() => (isInactive.value ? 'bg-turq-600 text-gray-300' : 'bg-turq-300 text-gray-100'));
+const strikeClass = computed(() => (isInactive.value ? 'line-through decoration-2' : 'text-white'));
 
 closedText.value = props.row.type === 'offer' ? 'Alle Plätze vergeben' : 'Suchanfrage inaktiv';
 headerText.value = props.row.type === 'offer' ? 'Angebot' : 'Suchanfrage';

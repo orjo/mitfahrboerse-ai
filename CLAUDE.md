@@ -77,16 +77,14 @@ Zum UI-Testen mit Login: Testuser direkt in `login` anlegen, über `/mitfahrboer
 - `FormMessages`: Fehler `role="alert"`, Erfolg `role="status"`. Rein dekorative Bilder/Zeichen: `alt=""` bzw. `aria-hidden`.
 - Alles per Tastatur bedienbar und mit sichtbarem Fokus (`focus-visible`). Dialoge: Fokus ins erste Feld, Escape schließt.
 - Login/Registrieren-Umschalter sind Buttons mit `aria-pressed` (keine Tabs, dafür bräuchte es Pfeiltasten-Steuerung).
-- Bekannte offene Punkte (vom User am 2026-11-30 bewusst zurückgestellt, Farben bleiben vorerst wie sie sind):
-  - Rot `redfont-100` (#D97674) auf dem Kasten `beige-300` hat nur 3,2:1 Kontrast (Ziel 4,5:1).
-  - Tabellenzeilen mit `opacity-75` (Text ~2,9:1) bzw. erledigte mit `opacity-50` (~2,2:1) sind kontrastschwach.
-  - Der Anfrage-Dialog hat keine Fokusfalle (Tab führt hinaus).
-- Gemerkte Vorschläge dazu (nur auf Wunsch umsetzen):
-  - Variante A (empfohlen): neue Stufe `redfont-75: #F0A09E` (4,85:1 auf `beige-300`, 5,5:1 auf `turq-600`) für alle
-    roten Texte statt `redfont-100`; Fehlermeldungen bleiben `redfont-50` und damit unterscheidbar.
-  - Variante B: `redfont-50` (#FFAEAC, 5,6:1) auch für Überschriften; keine neue Farbe, aber gleich wie Fehlertexte.
-  - Tabelle (bei A und B): Zeilen ohne `opacity`, Text weiß auf `turq-300` (5,4:1), „Anmerkungen:“ weiß und fett statt schwarz;
-    erledigte Einträge statt `opacity-50` auf `turq-600` mit `gray-300`, durchgestrichen, plus Schild (7,6:1).
+- Kontraste: Text mindestens 4,5:1, Bedienelemente/Zustände mindestens 3:1. Keine `opacity` auf Text/Zeilen (drückt den Kontrast).
+  Wo bisher unterschiedliche Textfarben verwendet werden, bleiben sie unterschiedlich (Wunsch des Users).
+  - `redfont-100` = Überschriften/Labels `#F0A09E` (4,9:1 auf `beige-300`), `redfont-50` = Fehler `#FFCFCD` (7,2:1), bewusst unterschiedlich hell.
+  - Tabelle (`TableOfferEntry.vue`): aktiv = `turq-300`, Werte weiß (5,4:1), Anmerkung `gray-100` (4,9:1), Label weiß fett;
+    inaktiv (completed = 1) = `turq-600`, Text `gray-300` (7,6:1), Werte durchgestrichen, Schild `bg-red-900` mit weißer Schrift.
+  - Schalter: Spur aus `gray-300`, an weiß (nicht `turq-600`, das verschwindet auf dem Kasten), Kreis `turq-300`.
+  - Tabellenzeilen haben `.mfb-row` (`will-change: opacity`), sonst zeigt Chrome feine Nähte zwischen den Zellen.
+- Bekannter offener Punkt: Der Anfrage-Dialog hat keine Fokusfalle (Tab führt hinaus).
 
 ## Regeln
 

@@ -85,3 +85,8 @@
 .closed-page a:hover {
   @apply text-white;
 }
+
+/* Tabellenzeilen (TableOfferEntry.vue): eigene Ebene, sonst zeigt Chrome zwischen den Zellen feine Nähte der Zeilenfarbe */
+.mfb-row {
+  will-change: opacity;
+}

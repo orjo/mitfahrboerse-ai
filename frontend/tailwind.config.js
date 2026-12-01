@@ -11,9 +11,13 @@ export default {
       },
 
       colors: {
+        // Kontraste (WCAG AA, Ziel 4,5:1) auf dem roten Kasten beige-300 / auf turq-600:
+        //   50  Fehlertexte          #FFCFCD  7,2:1 / 8,1:1  (vorher #FFAEAC)
+        //   100 Überschriften/Labels #F0A09E  4,9:1 / 5,5:1  (vorher #D97674, nur 3,2:1)
+        // 50 und 100 bleiben bewusst unterschiedlich hell, damit Fehler von Überschriften unterscheidbar sind.
         redfont: {
-          50: "#FFAEAC",
-          100: "#D97674",
+          50: "#FFCFCD",
+          100: "#F0A09E",
           200: "#C06967",
         },
         beige: {
